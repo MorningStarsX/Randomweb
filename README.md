@@ -1,6 +1,6 @@
 # **Randomweb**
 ## 网页权重抽人器＋抽奖转盘
-## 效果: [Randomweb](https://morningstarsx.github.io/Randomweb/)
+## 效果: [Randomweb](http://morningstarsx-folia.shop/)
 ## *权重抽取原理*
 1. **权重随机抽取**：每个名字有一个权重（初始 1.0），通过 `weightedPickOnce` 按权重比例随机抽取（累积权重后取随机数）。
 2. **冷却机制**：抽中的人进入冷却状态（默认 30 秒），冷却期间不可再被抽中（`getEligibleList` 会过滤掉）。
