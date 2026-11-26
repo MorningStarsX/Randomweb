@@ -854,6 +854,8 @@ body { overflow-x: hidden; }
 .edge-btn:hover { background: rgba(0,0,0,0.55); width: 32px; }
 .edge-btn--right { right: 0; border-radius: 8px 0 0 8px; border-right: none; }
 .edge-btn--left { left: 0; border-radius: 0 8px 8px 0; border-left: none; }
+/* 主/副切换统一交给底部胶囊，边缘按钮不再出现 */
+.edge-btn { display: none !important; }
 
 .pw-app { max-width: 1100px; width: 100%; margin: 28px auto; padding: 18px; position: relative; z-index: 1; color: #111827; overflow-x: hidden; }
 .pw-app h1 { font-size: 20px; margin: 0 0 18px; font-weight: 600; text-align: center; }
@@ -921,6 +923,666 @@ body.dark-mode .pw-bar { background: rgba(0,0,0,0.6); }
 }
 @media (max-width:500px){
   .pw-wheel-wrap{height:300px;}
+}
+
+
+
+/* ==================== M3 UI (追加) ==================== */
+/* ============================================================
+   M3 UI (Material Design 3) — 追加式，不影响老 UI
+   ============================================================ */
+#m3Root{
+  --m3-primary:#0b6bcb; --m3-on-primary:#ffffff;
+  --m3-primary-container:#d3e4ff; --m3-on-primary-container:#001c38;
+  --m3-secondary:#4f616e; --m3-secondary-container:#d2e5f5; --m3-on-secondary-container:#0b1e2a;
+  --m3-tertiary:#8a4a00; --m3-tertiary-container:#ffdcc2; --m3-on-tertiary-container:#2e1500;
+  --m3-surface:#f7f9fc; --m3-surface-1:#eff4fa; --m3-surface-2:#e8eff7;
+  --m3-on-surface:#191c20; --m3-on-surface-variant:#42474e;
+  --m3-outline:#72777f; --m3-outline-variant:#c2c7cf;
+  --m3-error:#ba1a1a;
+  --m3-sh:rgba(16,24,40,.12);
+  --m3-r-xs:8px; --m3-r-sm:12px; --m3-r-md:16px; --m3-r-lg:24px; --m3-r-xl:28px; --m3-r-full:999px;
+  --m3-ease:cubic-bezier(.2,0,0,1);
+  position:fixed; inset:0; z-index:30; display:none;
+  overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch;
+  background:transparent; color:var(--m3-on-surface);
+  font-family:Roboto,"Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding-bottom:140px;
+}
+#m3Root.m3-on{ display:block; }
+#m3Root.m3-dark{
+  --m3-primary:#a8c8ff; --m3-on-primary:#00325a;
+  --m3-primary-container:#0b4a86; --m3-on-primary-container:#d3e4ff;
+  --m3-secondary:#b5c9d9; --m3-secondary-container:#374955; --m3-on-secondary-container:#d2e5f5;
+  --m3-surface:#111418; --m3-surface-1:#191c20; --m3-surface-2:#1d2024;
+  --m3-on-surface:#e1e2e8; --m3-on-surface-variant:#c2c7cf;
+  --m3-outline:#8c9199; --m3-outline-variant:#42474e;
+  --m3-sh:rgba(0,0,0,.5);
+}
+
+/* ---------- 顶部应用栏 ---------- */
+.m3-appbar{
+  position:sticky; top:0; z-index:6; display:flex; align-items:center; gap:12px;
+  padding:10px 16px 12px; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--m3-surface) 88%,transparent),transparent);
+}
+.m3-appbar-title{ font-size:21px; font-weight:500; line-height:26px; margin:0; letter-spacing:0; }
+.m3-appbar-sub{ font-size:12px; color:var(--m3-on-surface-variant); margin-top:2px; }
+.m3-appbar-spacer{ flex:1; }
+.m3-iconbtn{
+  width:44px; height:44px; border-radius:var(--m3-r-full); display:grid; place-items:center;
+  border:none; cursor:pointer; background:transparent; color:var(--m3-on-surface-variant);
+  transition:background .2s var(--m3-ease),transform .12s var(--m3-ease);
+}
+.m3-iconbtn:hover{ background:color-mix(in srgb,var(--m3-on-surface) 8%,transparent); }
+.m3-iconbtn:active{ transform:scale(.92); }
+
+/* ---------- 页面容器 ---------- */
+.m3-page{ display:none; max-width:1180px; margin:0 auto; padding:0 16px; }
+.m3-page.m3-active{ display:block; animation:m3fadein .42s var(--m3-ease); }
+@keyframes m3fadein{ from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:none;} }
+
+/* ---------- 卡片 ---------- */
+.m3-card{
+  background:color-mix(in srgb,var(--m3-surface-1) 86%,transparent);
+  border-radius:var(--m3-r-lg); padding:18px; margin-bottom:14px;
+  box-shadow:0 1px 2px var(--m3-sh),0 2px 8px var(--m3-sh);
+  border:1px solid color-mix(in srgb,var(--m3-outline-variant) 40%,transparent);
+  backdrop-filter:blur(16px) saturate(1.15); -webkit-backdrop-filter:blur(16px) saturate(1.15);
+}
+.m3-card-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+.m3-card-title{ font-size:15px; font-weight:500; margin:0; display:flex; align-items:center; gap:8px; }
+.m3-card-title .m3-dot{ width:8px; height:8px; border-radius:50%; background:var(--m3-primary); box-shadow:0 0 8px var(--m3-primary); }
+
+/* ---------- 抽取舞台 ---------- */
+.m3-stage{
+  position:relative; min-height:266px; border-radius:var(--m3-r-xl);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:14px; padding:26px 18px; overflow:hidden; margin-bottom:14px;
+  background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--m3-primary) 15%,transparent),transparent 70%),
+             color-mix(in srgb,var(--m3-surface-1) 86%,transparent);
+  border:1px solid color-mix(in srgb,var(--m3-outline-variant) 45%,transparent);
+  box-shadow:0 2px 10px var(--m3-sh);
+  backdrop-filter:blur(18px) saturate(1.2); -webkit-backdrop-filter:blur(18px) saturate(1.2);
+}
+.m3-stage::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(60% 60% at 50% 118%,color-mix(in srgb,var(--m3-tertiary) 13%,transparent),transparent);
+}
+.m3-stage-value{
+  font-size:52px; font-weight:600; line-height:1.06; letter-spacing:-1px;
+  text-align:center; word-break:break-all; color:var(--m3-on-surface);
+  min-height:60px; display:flex; align-items:center; justify-content:center;
+  position:relative; z-index:1;
+}
+.m3-stage-value.m3-pop{ animation:m3pop .5s var(--m3-ease); }
+@keyframes m3pop{ 0%{transform:scale(.82);opacity:.4;} 60%{transform:scale(1.06);} 100%{transform:scale(1);opacity:1;} }
+.m3-stage-hint{ font-size:13px; color:var(--m3-on-surface-variant); position:relative; z-index:1; }
+
+/* M3 主按钮 */
+.m3-fab{
+  position:relative; z-index:1; min-width:210px; height:60px; padding:0 32px;
+  border:none; border-radius:var(--m3-r-full);
+  background:var(--m3-primary); color:var(--m3-on-primary);
+  font-size:17px; font-weight:600; letter-spacing:.6px; font-family:inherit; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  box-shadow:0 4px 12px color-mix(in srgb,var(--m3-primary) 36%,transparent);
+  transition:transform .16s var(--m3-ease),box-shadow .24s var(--m3-ease),background .24s var(--m3-ease);
+}
+.m3-fab:hover{ transform:translateY(-2px); box-shadow:0 8px 20px color-mix(in srgb,var(--m3-primary) 42%,transparent); }
+.m3-fab:active{ transform:translateY(1px) scale(.985); }
+.m3-fab:disabled{ opacity:.5; cursor:not-allowed; transform:none; }
+
+/* ---------- 步进器 ---------- */
+.m3-stepper{ display:flex; align-items:center; gap:10px; }
+.m3-step-btn{
+  width:48px; height:48px; border-radius:var(--m3-r-full); cursor:pointer;
+  border:1px solid var(--m3-outline-variant);
+  background:color-mix(in srgb,var(--m3-surface-2) 88%,transparent);
+  color:var(--m3-on-surface-variant); font-size:22px; line-height:1;
+  display:grid; place-items:center; font-family:inherit;
+  transition:transform .12s var(--m3-ease),background .2s var(--m3-ease),border-color .2s var(--m3-ease),color .2s var(--m3-ease);
+}
+.m3-step-btn:hover{ background:color-mix(in srgb,var(--m3-primary) 12%,var(--m3-surface-2)); border-color:var(--m3-primary); color:var(--m3-primary); }
+.m3-step-btn:active{ transform:scale(.9); }
+.m3-step-val{
+  min-width:76px; height:48px; text-align:center; font-size:20px; font-weight:600;
+  border:1px solid var(--m3-outline-variant); border-radius:var(--m3-r-md);
+  background:color-mix(in srgb,var(--m3-surface) 86%,transparent);
+  color:var(--m3-on-surface); outline:none; font-family:inherit;
+}
+.m3-step-val:focus{ border-color:var(--m3-primary); box-shadow:0 0 0 3px color-mix(in srgb,var(--m3-primary) 20%,transparent); }
+
+/* ---------- 文本框 ---------- */
+.m3-field{ display:flex; flex-direction:column; gap:6px; }
+.m3-field > label{ font-size:12px; font-weight:500; color:var(--m3-on-surface-variant); padding-left:2px; }
+.m3-input{
+  height:52px; padding:0 16px; width:100%; box-sizing:border-box;
+  font-size:15px; font-family:inherit; border-radius:var(--m3-r-md);
+  border:1px solid var(--m3-outline-variant);
+  background:color-mix(in srgb,var(--m3-surface) 84%,transparent);
+  color:var(--m3-on-surface); outline:none;
+  transition:border-color .2s var(--m3-ease),box-shadow .2s var(--m3-ease),background .2s var(--m3-ease);
+}
+.m3-input::placeholder{ color:color-mix(in srgb,var(--m3-on-surface-variant) 74%,transparent); }
+.m3-input:focus{ border-color:var(--m3-primary); box-shadow:0 0 0 3px color-mix(in srgb,var(--m3-primary) 18%,transparent); background:color-mix(in srgb,var(--m3-surface) 96%,transparent); }
+
+/* ---------- 按钮族 ---------- */
+.m3-btn{
+  height:44px; padding:0 22px; border-radius:var(--m3-r-full); border:none; cursor:pointer;
+  font-size:14px; font-weight:500; font-family:inherit; letter-spacing:.2px;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  background:var(--m3-secondary-container); color:var(--m3-on-secondary-container);
+  transition:transform .14s var(--m3-ease),background .2s var(--m3-ease),box-shadow .2s var(--m3-ease),border-color .2s var(--m3-ease);
+}
+.m3-btn:hover{ transform:translateY(-2px); box-shadow:0 3px 10px var(--m3-sh); }
+.m3-btn:active{ transform:translateY(0) scale(.97); }
+.m3-btn--outlined{ background:transparent; color:var(--m3-primary); border:1px solid var(--m3-outline); }
+.m3-btn--outlined:hover{ background:color-mix(in srgb,var(--m3-primary) 8%,transparent); border-color:var(--m3-primary); }
+.m3-btn--text{ background:transparent; color:var(--m3-primary); padding:0 14px; }
+.m3-btn--text:hover{ background:color-mix(in srgb,var(--m3-primary) 10%,transparent); box-shadow:none; }
+.m3-btn--danger{ background:transparent; color:var(--m3-error); border:1px solid color-mix(in srgb,var(--m3-error) 42%,transparent); }
+.m3-btn--danger:hover{ background:color-mix(in srgb,var(--m3-error) 10%,transparent); }
+.m3-btn--sm{ height:36px; padding:0 14px; font-size:13px; }
+
+/* ---------- 名单 ---------- */
+.m3-list{ display:flex; flex-direction:column; gap:8px; max-height:362px; overflow-y:auto; padding-right:2px; }
+.m3-list::-webkit-scrollbar{ width:6px; }
+.m3-list::-webkit-scrollbar-thumb{ background:color-mix(in srgb,var(--m3-outline) 45%,transparent); border-radius:3px; }
+.m3-row{
+  display:flex; align-items:center; gap:10px; padding:10px 12px;
+  border-radius:var(--m3-r-md); border:1px solid transparent;
+  background:color-mix(in srgb,var(--m3-surface) 66%,transparent);
+  transition:background .18s var(--m3-ease),border-color .18s var(--m3-ease),transform .14s var(--m3-ease);
+}
+.m3-row:hover{ background:color-mix(in srgb,var(--m3-primary) 8%,var(--m3-surface)); border-color:color-mix(in srgb,var(--m3-primary) 24%,transparent); transform:translateX(2px); }
+.m3-avatar{
+  width:38px; height:38px; border-radius:var(--m3-r-full); flex-shrink:0;
+  display:grid; place-items:center; font-size:15px; font-weight:600;
+  color:var(--m3-on-primary-container); background:var(--m3-primary-container);
+}
+.m3-row-main{ flex:1; min-width:0; }
+.m3-row-name{ font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.m3-row-sub{ font-size:12px; color:var(--m3-on-surface-variant); margin-top:1px; }
+.m3-w-input{
+  width:74px; height:38px; padding:0 8px; text-align:center; font-size:14px; font-weight:600;
+  font-family:inherit; border-radius:var(--m3-r-sm);
+  border:1px solid var(--m3-outline-variant);
+  background:color-mix(in srgb,var(--m3-surface) 88%,transparent);
+  color:var(--m3-primary); outline:none; flex-shrink:0;
+}
+.m3-w-input:focus{ border-color:var(--m3-primary); box-shadow:0 0 0 3px color-mix(in srgb,var(--m3-primary) 18%,transparent); }
+
+/* ---------- 名单添加行 ---------- */
+.m3-addrow{ display:flex; gap:8px; margin-top:12px; }
+.m3-addrow .m3-input{ height:44px; }
+.m3-addrow .m3-input--w{ width:86px; flex:0 0 86px; text-align:center; }
+.m3-del-btn{
+  width:34px; height:34px; flex:0 0 34px;
+  border-radius:var(--m3-r-full); border:1px solid transparent;
+  background:transparent; color:var(--m3-on-surface-variant);
+  cursor:pointer; display:grid; place-items:center;
+  transition:background .18s var(--m3-ease), color .18s var(--m3-ease), transform .12s var(--m3-ease);
+}
+.m3-del-btn:hover{ background:color-mix(in srgb,var(--m3-error) 12%,transparent); color:var(--m3-error); }
+.m3-del-btn:active{ transform:scale(.9); }
+.m3-row-actions{ display:flex; align-items:center; gap:6px; flex-shrink:0; }
+
+/* ---------- 芯片 ---------- */
+.m3-chips{ display:flex; flex-wrap:wrap; gap:8px; }
+.m3-chip-time{
+  display:block;
+  font-size:10.5px;
+  font-weight:400;
+  opacity:.68;
+  margin-top:2px;
+  letter-spacing:0;
+  white-space:nowrap;
+}
+.m3-chip{ line-height:1.35; }
+.m3-chip{
+  padding:8px 14px; border-radius:var(--m3-r-xs);
+  background:color-mix(in srgb,var(--m3-secondary-container) 78%,transparent);
+  color:var(--m3-on-secondary-container); font-size:13px; font-weight:500;
+  border:1px solid color-mix(in srgb,var(--m3-outline-variant) 50%,transparent);
+  animation:m3fadein .3s var(--m3-ease);
+}
+
+/* ---------- 底部浮层组：垂直排列，宽度由内容决定，不随屏幕拉伸 ---------- */
+.m3-dock-group{
+  position:fixed; left:50%; bottom:22px; transform:translateX(-50%);
+  z-index:60; display:flex; flex-direction:column; align-items:center; gap:10px;
+  width:max-content; max-width:calc(100vw - 24px);
+  pointer-events:none;
+}
+.m3-dock-group > *{ pointer-events:auto; }
+
+.m3-switch-dock{
+  position:relative;
+  display:inline-flex; gap:4px; padding:5px;
+  border-radius:var(--m3-r-full);
+  width:max-content;
+  background:color-mix(in srgb,var(--m3-surface-1) 90%,transparent);
+  border:1px solid color-mix(in srgb,var(--m3-outline-variant) 55%,transparent);
+  box-shadow:0 8px 26px rgba(16,24,40,.16),0 2px 6px rgba(16,24,40,.08);
+  backdrop-filter:blur(20px) saturate(1.3); -webkit-backdrop-filter:blur(20px) saturate(1.3);
+}
+.m3-switch-dock.hidden{ display:none; }
+.m3-switch-glider{
+  position:absolute; top:5px; left:5px; width:calc(50% - 5px); height:calc(100% - 10px);
+  border-radius:var(--m3-r-full); background:var(--m3-primary);
+  box-shadow:0 2px 8px color-mix(in srgb,var(--m3-primary) 40%,transparent);
+  transition:transform .46s cubic-bezier(.34,1.4,.5,1), background .3s var(--m3-ease);
+  z-index:0;
+}
+.m3-switch-btn{
+  position:relative; z-index:1; flex:0 0 auto; min-width:112px; height:44px; padding:0 22px;
+  border:none; border-radius:var(--m3-r-full); background:transparent; cursor:pointer;
+  font-size:14px; font-weight:600; font-family:inherit; letter-spacing:.4px;
+  color:var(--m3-on-surface-variant);
+  transition:color .3s var(--m3-ease), transform .14s var(--m3-ease);
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+}
+.m3-switch-btn.m3-sel{ color:var(--m3-on-primary); }
+.m3-switch-btn:active{ transform:scale(.96); }
+
+/* ---------- 底栏：UI 版本切换 ---------- */
+.m3-version-bar{
+  position:relative;
+  display:inline-flex; gap:6px; padding:6px;
+  border-radius:var(--m3-r-full);
+  width:max-content;
+  background:color-mix(in srgb,var(--m3-surface-1) 90%,transparent);
+  border:1px solid color-mix(in srgb,var(--m3-outline-variant) 50%,transparent);
+  box-shadow:0 6px 20px rgba(16,24,40,.14);
+  backdrop-filter:blur(18px) saturate(1.25); -webkit-backdrop-filter:blur(18px) saturate(1.25);
+}
+.m3-vbtn{
+  flex:0 0 auto; height:40px; padding:0 18px; border:none; border-radius:var(--m3-r-full);
+  background:transparent; color:var(--m3-on-surface-variant); cursor:pointer;
+  font-size:13px; font-weight:500; font-family:inherit;
+  transition:background .22s var(--m3-ease), color .22s var(--m3-ease), transform .14s var(--m3-ease);
+}
+.m3-vbtn.m3-vbtn--on{ background:var(--m3-primary); color:var(--m3-on-primary); }
+.m3-vbtn:active{ transform:scale(.95); }
+
+/* ---------- 老 UI 里的 M3 胶囊（复用同一视觉） ---------- */
+#m3ClassicSwitch{
+  position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:9997;
+  display:none; gap:4px; padding:5px;
+  border-radius:999px;
+  background:rgba(255,255,255,.86);
+  border:1px solid rgba(114,119,127,.4);
+  box-shadow:0 8px 26px rgba(16,24,40,.18);
+  backdrop-filter:blur(18px) saturate(1.25); -webkit-backdrop-filter:blur(18px) saturate(1.25);
+}
+#m3ClassicSwitch.m3-show{ display:flex; }
+body.dark-mode #m3ClassicSwitch{
+  background:rgba(28,32,38,.88);
+  border-color:rgba(255,255,255,.22);
+}
+#m3ClassicSwitch .m3-switch-glider{
+  position:absolute; top:5px; left:5px; width:calc(50% - 5px); height:calc(100% - 10px);
+  border-radius:999px; background:#0b6bcb;
+  box-shadow:0 2px 8px rgba(11,107,203,.4);
+  transition:transform .46s cubic-bezier(.34,1.4,.5,1);
+  z-index:0;
+}
+body.dark-mode #m3ClassicSwitch .m3-switch-glider{ background:#a8c8ff; }
+#m3ClassicSwitch .m3-switch-btn{
+  position:relative; z-index:1; min-width:98px; height:42px; padding:0 18px;
+  border:none; border-radius:999px; background:transparent; cursor:pointer;
+  font-size:13.5px; font-weight:600; font-family:inherit; letter-spacing:.3px;
+  color:#42474e;
+  transition:color .3s var(--m3-ease), transform .14s var(--m3-ease);
+}
+body.dark-mode #m3ClassicSwitch .m3-switch-btn{ color:#c2c7cf; }
+#m3ClassicSwitch .m3-switch-btn.m3-sel{ color:#fff; }
+body.dark-mode #m3ClassicSwitch .m3-switch-btn.m3-sel{ color:#00325a; }
+#m3ClassicSwitch .m3-switch-btn:active{ transform:scale(.96); }
+
+/* ---------- 弹窗 ---------- */
+.m3-scrim{
+  position:fixed; inset:0; z-index:70; display:none;
+  align-items:center; justify-content:center; padding:20px;
+  background:rgba(8,12,18,.42);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  animation:m3scrimin .3s var(--m3-ease);
+}
+.m3-scrim.m3-open{ display:flex; }
+@keyframes m3scrimin{ from{opacity:0;} to{opacity:1;} }
+/* 弹窗：实底 + 明确描边 + 多层投影，任何背景上都清晰浮起 */
+.m3-dialog{
+  width:92%; max-width:460px; max-height:84vh;
+  overflow-y:auto; overflow-x:hidden;
+  border-radius:28px;
+  padding:22px;
+  background:var(--m3-surface);
+  /* 双层描边：外层亮边 + 内层细线，边界清楚 */
+  border:1.5px solid rgba(120,132,148,.5);
+  outline:none;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.9),
+    0 2px 4px rgba(8,12,18,.16),
+    0 10px 24px rgba(8,12,18,.22),
+    0 28px 64px rgba(8,12,18,.32);
+  animation:m3dlgin .4s cubic-bezier(.2,0,0,1);
+  color:var(--m3-on-surface);
+  isolation:isolate;
+  -webkit-mask-image:-webkit-radial-gradient(white,black);
+}
+body.dark-mode .m3-dialog{
+  background:#24282e;
+  border-color:rgba(255,255,255,.28);
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,.5),
+    0 2px 4px rgba(0,0,0,.4),
+    0 10px 24px rgba(0,0,0,.5),
+    0 28px 64px rgba(0,0,0,.62);
+}
+@keyframes m3dlgin{ from{opacity:0; transform:scale(.9) translateY(12px);} to{opacity:1; transform:none;} }
+.m3-dialog-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+.m3-dialog-head h3{ font-size:19px; font-weight:500; margin:0; }
+.m3-dialog-body{ display:flex; flex-direction:column; gap:14px; }
+
+
+/* ---------- 背景选择：M3 卡片式选项 ---------- */
+.m3-bg-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.m3-bg-opt{
+  position:relative; display:flex; flex-direction:column; gap:8px;
+  padding:10px; border-radius:var(--m3-r-md); cursor:pointer;
+  border:2px solid transparent;
+  background:color-mix(in srgb,var(--m3-surface-2) 72%,transparent);
+  transition:border-color .2s var(--m3-ease), transform .14s var(--m3-ease), background .2s var(--m3-ease);
+}
+.m3-bg-opt:hover{ transform:translateY(-2px); background:color-mix(in srgb,var(--m3-primary) 8%,var(--m3-surface-2)); }
+.m3-bg-opt.m3-sel{ border-color:var(--m3-primary); background:color-mix(in srgb,var(--m3-primary) 12%,var(--m3-surface-2)); }
+.m3-bg-opt.m3-sel::after{
+  content:"✓"; position:absolute; top:8px; right:10px;
+  width:22px; height:22px; border-radius:50%;
+  background:var(--m3-primary); color:var(--m3-on-primary);
+  font-size:13px; display:grid; place-items:center; font-weight:700;
+}
+.m3-bg-thumb{ height:52px; border-radius:var(--m3-r-xs); border:1px solid rgba(0,0,0,.08); }
+.m3-bg-name{ font-size:13px; font-weight:500; color:var(--m3-on-surface); }
+.m3-bg-tag{ font-size:11px; color:var(--m3-on-surface-variant); }
+.m3-bg-tag.m3-warn{ color:#b25a00; }
+.m3-bg-note{
+  display:none; margin-top:10px; padding:10px 12px;
+  border-radius:var(--m3-r-sm); font-size:12px; line-height:1.5;
+  background:color-mix(in srgb,#ffdcc2 70%,transparent); color:#5c3200;
+  border:1px solid color-mix(in srgb,#8a4a00 25%,transparent);
+}
+.m3-bg-note.m3-show{ display:block; animation:m3fadein .3s var(--m3-ease); }
+
+/* 新背景缩略图 */
+.thumb-grad{ background:radial-gradient(125% 125% at -2% 101%,#f55702 10%,#f57802 16%,#f58c02 18%,#f5aa64 25%,#eeaeca 40%,#cab3d6 65%,#94c9e9 85%,#bad6f0 100%); }
+.thumb-dark{ background:#05050a; }
+.thumb-skew{ background:repeating-linear-gradient(135deg,#232526 0 12px,#23252699 14px,#414345 26px); }
+.thumb-grid{ background-color:#F3F3F3; background-image:linear-gradient(0deg,transparent 42%,#E1E1E1 43%,#E1E1E1 50%,transparent 51%),linear-gradient(90deg,transparent 42%,#E1E1E1 43%,#E1E1E1 50%,transparent 51%); background-size:14px 14px; }
+.thumb-dynamic{ background:linear-gradient(135deg,#ff9aa2,#ffdac1,#a2e4ff,#c9afff); }
+.thumb-cube{ background:#1d1d1d; background-image:repeating-linear-gradient(60deg,#3c3c3c 0 8px,#4e4f51 8px 16px); }
+.thumb-aurora{ background:linear-gradient(140deg,#042f2e,#0b6bcb 35%,#7c3aed 65%,#0ea5a4); }
+.thumb-mint{ background:linear-gradient(160deg,#e8fbf4,#c9f2e6 40%,#a7e8d8 70%,#8fdcc8); }
+.thumb-ember{ background:linear-gradient(150deg,#1c1208,#8a4a00 45%,#e2761a 75%,#ffc06b); }
+.thumb-ocean{ background:linear-gradient(170deg,#0a1a2f,#0d4a6b 45%,#1288a8 75%,#7fd8e8); }
+.thumb-sakura{ background:linear-gradient(150deg,#fff5f8,#ffd9e4 40%,#f7b6c8 70%,#e7a0c4); }
+.thumb-slate{ background:linear-gradient(155deg,#1a1f26,#2c3540 55%,#465666 100%); }
+
+/* ---------- 液态玻璃材质（实验性） ---------- */
+/* ---------- 液态玻璃（仅底部胶囊使用；无扫光、更通透） ---------- */
+.m3-lg{
+  position:relative;
+  background:linear-gradient(150deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,.12) 55%, rgba(255,255,255,.20) 100%);
+  backdrop-filter:blur(16px) saturate(1.55);
+  -webkit-backdrop-filter:blur(16px) saturate(1.55);
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:
+    0 8px 24px rgba(16,24,40,.14),
+    inset 0 1px 0 rgba(255,255,255,.7),
+    inset 0 -1px 0 rgba(255,255,255,.22);
+  overflow:hidden;
+  isolation:isolate;
+}
+/* 仅保留极淡的边缘色散，不含扫光条 */
+.m3-lg::after{
+  content:""; position:absolute; inset:0; pointer-events:none; z-index:0;
+  border-radius:inherit;
+  background:
+    radial-gradient(130% 90% at 0% 0%, rgba(150,205,255,.16), transparent 58%),
+    radial-gradient(130% 90% at 100% 100%, rgba(255,190,150,.13), transparent 58%);
+  mix-blend-mode:screen;
+  opacity:.7;
+}
+.m3-lg > *{ position:relative; z-index:1; }
+
+body.dark-mode .m3-lg,
+#m3Root.m3-dark .m3-lg{
+  background:linear-gradient(150deg, rgba(255,255,255,.13) 0%, rgba(255,255,255,.05) 55%, rgba(255,255,255,.09) 100%);
+  border-color:rgba(255,255,255,.24);
+  box-shadow:0 8px 24px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.32);
+}
+
+/* 液态玻璃版底部胶囊 */
+.m3-lg.m3-switch-dock,
+.m3-lg.m3-version-bar{
+  border:1px solid rgba(255,255,255,.6);
+}
+body.dark-mode .m3-lg.m3-switch-dock,
+body.dark-mode .m3-lg.m3-version-bar{
+  border-color:rgba(255,255,255,.26);
+}
+
+/* 液态玻璃开关（M3 Switch） */
+.m3-switch-row{
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  padding:14px 4px 2px; margin-top:14px;
+  border-top:1px solid rgba(114,119,127,.28); min-height:56px;
+}
+.m3-switch-row > .m3-switch{ margin-left:auto; }
+.m3-switch-text{ display:flex; flex-direction:column; gap:3px; }
+.m3-switch-text b{ font-size:14px; font-weight:600; }
+.m3-switch-text span{ font-size:12px; color:var(--m3-on-surface-variant); }
+.m3-switch{
+  position:relative; width:60px; height:34px; min-width:60px;
+  border-radius:999px; border:2px solid #72777f; background:#9aa1ab;
+  cursor:pointer; flex:0 0 auto; padding:0; display:inline-block; vertical-align:middle;
+  transition:background .3s ease, border-color .3s ease, box-shadow .3s ease;
+}
+.m3-switch .m3-knob{
+  position:absolute; top:50%; left:6px; transform:translateY(-50%);
+  width:20px; height:20px; border-radius:50%; background:#fff;
+  box-shadow:0 1px 3px rgba(16,24,40,.35);
+  transition:left .34s cubic-bezier(.34,1.4,.5,1), width .26s ease, height .26s ease;
+}
+.m3-switch.m3-on{ background:#0b6bcb; border-color:#0b6bcb; box-shadow:0 0 0 3px rgba(11,107,203,.18); }
+.m3-switch.m3-on .m3-knob{ left:30px; width:22px; height:22px; background:#fff; }
+body.dark-mode .m3-switch.m3-on,
+#m3Root.m3-dark .m3-switch.m3-on{ background:#a8c8ff; border-color:#a8c8ff; }
+.m3-switch:active .m3-knob{ width:26px; height:26px; }
+
+/* ---------- 转盘 M3 版 ---------- */
+.m3-wheel-wrap{ position:relative; display:flex; justify-content:center; align-items:center; padding:8px 0 16px; }
+/* 严格正方形：宽高同源，canvas 不会被拉成椭圆 */
+.m3-wheel-canvas-holder{
+  position:relative;
+  margin-left:auto; margin-right:auto;
+  width:min(340px, 78vw);
+  height:min(340px, 78vw);
+  margin:0 auto;
+  border-radius:50%;
+  box-shadow:0 10px 30px rgba(16,24,40,.14);
+  background:#0b1220;
+  flex:0 0 auto;
+  overflow:visible;
+}
+.m3-wheel-canvas-holder canvas{
+  width:100%!important; height:100%!important;
+  display:block; border-radius:50%;
+}
+/* 老 UI 同款外框 */
+.m3-wheel-rim{
+  position:absolute; inset:0; border-radius:50%; pointer-events:none;
+  border:4px solid rgba(255,255,255,.92);
+  box-shadow:0 0 0 1px rgba(16,24,40,.14), 0 6px 20px rgba(16,24,40,.16) inset;
+}
+body.dark-mode .m3-wheel-rim{ border-color:rgba(255,255,255,.22); }
+/* 转盘指针 */
+/* 指针：与老 UI 完全一致 */
+.m3-wheel-pointer{
+  position:absolute; left:50%; top:10px; transform:translateX(-50%);
+  z-index:15; pointer-events:none;
+  font-size:30px; line-height:1;
+  color:#39a2db;
+  text-shadow:0 0 15px rgba(57,162,219,.8);
+  filter:drop-shadow(0 0 12px rgba(57,162,219,.6));
+}
+.m3-wheel-result{
+  text-align:center; font-size:30px; font-weight:600; letter-spacing:-.5px;
+  min-height:44px; color:var(--m3-on-surface); margin-bottom:6px;
+}
+.m3-pool-list{ display:flex; flex-direction:column; gap:8px; max-height:320px; overflow-y:auto; padding-right:2px; }
+.m3-pool-row{
+  display:flex; align-items:center; gap:10px; padding:10px 12px;
+  border-radius:var(--m3-r-md);
+  background:color-mix(in srgb,var(--m3-surface) 66%,transparent);
+  transition:background .18s var(--m3-ease);
+}
+.m3-pool-row:hover{ background:color-mix(in srgb,var(--m3-primary) 8%,var(--m3-surface)); }
+.m3-swatch{ width:14px; height:14px; border-radius:4px; flex-shrink:0; }
+.m3-pool-name{ flex:1; font-size:14px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.m3-pool-w{ font-size:13px; color:var(--m3-on-surface-variant); }
+
+/* ---------- 关键隔离：阻止老 UI 的全局 button:hover 彩虹渐变影响 M3 ---------- */
+#m3Root button,
+#m3Root .m3-btn,
+.m3-scrim button{
+  background-image:none !important;
+  animation:none !important;
+}
+/* 液态玻璃胶囊允许自己的渐变背景（.m3-lg 自身是容器，按钮保持透明） */
+#m3Root .m3-switch-dock.m3-lg,
+#m3Root .m3-version-bar.m3-lg{
+  background-image:linear-gradient(150deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.12) 55%,rgba(255,255,255,.20) 100%) !important;
+}
+body.dark-mode #m3Root .m3-switch-dock.m3-lg,
+body.dark-mode #m3Root .m3-version-bar.m3-lg{
+  background-image:linear-gradient(150deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.05) 55%,rgba(255,255,255,.09) 100%) !important;
+}
+#m3Root .m3-switch-dock.m3-lg button,
+#m3Root .m3-version-bar.m3-lg button{
+  background-image:none !important;
+  background-color:transparent !important;
+}
+#m3Root .m3-switch-dock.m3-lg .m3-switch-glider{
+  background-image:linear-gradient(150deg,rgba(255,255,255,.55),rgba(255,255,255,.25)) !important;
+  background-color:transparent !important;
+  box-shadow:0 2px 8px rgba(16,24,40,.16), inset 0 1px 0 rgba(255,255,255,.8) !important;
+}
+/* 开关：明确可见的三种状态 */
+#m3Root .m3-switch{
+  background:color-mix(in srgb,var(--m3-outline-variant) 55%,transparent) !important;
+  border:2px solid var(--m3-outline) !important;
+  box-shadow:inset 0 1px 3px rgba(16,24,40,.12);
+}
+#m3Root .m3-switch .m3-knob{
+  background:#fff !important;
+  box-shadow:0 1px 4px rgba(16,24,40,.32);
+}
+#m3Root .m3-switch.m3-on{
+  background:var(--m3-primary) !important;
+  border-color:var(--m3-primary) !important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.12), 0 0 0 1px color-mix(in srgb,var(--m3-primary) 30%,transparent);
+}
+#m3Root .m3-switch.m3-on .m3-knob{
+  background:#fff !important;
+  box-shadow:0 1px 4px rgba(0,0,0,.28);
+}
+#m3Root .m3-switch:hover{
+  border-color:var(--m3-primary) !important;
+}
+
+/* ---------- 高级设置里的开关行 ---------- */
+.m3-opt-row{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:12px; padding:10px 2px;
+}
+.m3-opt-row .m3-opt-label{ font-size:13px; font-weight:500; color:var(--m3-on-surface); }
+.m3-opt-row .m3-opt-hint{ font-size:11.5px; color:var(--m3-on-surface-variant); margin-top:2px; }
+
+/* ---------- 抽人页的转盘弹窗 ---------- */
+/* 弹窗内转盘：外层 flex 强制居中，不受任何父级布局影响 */
+.m3-wheel-center-wrap{
+  display:flex !important;
+  justify-content:center !important;
+  align-items:center !important;
+  width:100% !important;
+  margin:6px 0 14px;
+}
+.m3-wheel-center-wrap > .m3-wheel-canvas-holder{
+  margin:0 !important;
+  flex:0 0 auto;
+}
+/* 弹窗内转盘：容器宽度撑满 + 内部自动外边距，保证严格居中 */
+.m3-wheel-dialog{ text-align:center; }
+.m3-wheel-dialog .m3-wheel-canvas-holder{
+  margin:6px auto 14px !important;
+  display:block !important;
+  float:none !important;
+  align-self:center !important;
+  position:relative;
+  left:auto; right:auto;
+}
+.m3-wheel-dialog .m3-dialog-head{ position:relative; justify-content:center; }
+.m3-wheel-dialog .m3-dialog-head .m3-iconbtn{
+  position:absolute; right:0; top:50%; transform:translateY(-50%);
+}
+.m3-wheel-dialog .m3-wheel-result{
+  font-size:26px; font-weight:600; min-height:36px; margin-bottom:4px;
+  color:var(--m3-on-surface);
+}
+.m3-wheel-dialog .m3-wheel-sub{
+  font-size:13px; color:var(--m3-on-surface-variant); margin-bottom:12px;
+}
+
+/* ---------- 动画弹窗（新 UI 内） ---------- */
+.m3-anim-box{ display:flex; flex-direction:column; align-items:center; gap:16px; padding:10px 0 4px; }
+.m3-anim-rolling{ font-size:44px; font-weight:700; color:var(--m3-primary); letter-spacing:-1px; min-height:56px; }
+
+/* ---------- UI 切换时的加载遮罩 ---------- */
+#m3UIFade{
+  position:fixed; inset:0; z-index:9998; display:none;
+  align-items:center; justify-content:center;
+  background:rgba(247,249,252,.55);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+}
+#m3UIFade.m3-open{ display:flex; }
+#m3UIFade .m3-fade-label{ position:absolute; bottom:calc(50% - 92px); font-size:13px; color:#42474e; letter-spacing:2px; }
+/* ---------- 响应式 ---------- */
+@media (max-width:880px){
+  .m3-stage{ min-height:240px; }
+  .m3-stage-value{ font-size:44px; }
+  .m3-bg-grid{ grid-template-columns:repeat(2,1fr); }
+}
+@media (max-width:520px){
+  #m3Root{ padding-bottom:152px; }
+  .m3-page{ padding:0 12px; }
+  .m3-card{ padding:14px; border-radius:var(--m3-r-md); }
+  .m3-stage{ min-height:220px; padding:20px 14px; }
+  .m3-stage-value{ font-size:38px; min-height:48px; }
+  .m3-fab{ min-width:100%; height:56px; font-size:16px; }
+  .m3-dock-group{ bottom:16px; gap:8px; }
+  .m3-switch-btn{ min-width:92px; padding:0 16px; height:42px; font-size:13px; }
+  .m3-vbtn{ height:38px; padding:0 14px; font-size:12px; }
+  .m3-bg-grid{ grid-template-columns:1fr 1fr; gap:8px; }
+  .m3-bg-thumb{ height:44px; }
+  .m3-appbar-title{ font-size:18px; }
+}
+@media (prefers-reduced-motion:reduce){
+  #m3Root *, #m3Root *::before, #m3Root *::after{
+    animation-duration:.001ms!important; animation-iteration-count:1!important;
+    transition-duration:.001ms!important;
+  }
 }
 
 </style>
@@ -1010,8 +1672,7 @@ body.dark-mode .pw-bar { background: rgba(0,0,0,0.6); }
       </div>
 
       <footer>
-        <div>当前总人数：<span id="totalCount">0</span></div>
-        <div class="small">数据保存在本地</div>
+        <small>By-MorningStarsX</small>
       </footer>
     </div>
   </div>
@@ -1293,7 +1954,8 @@ function renderList(filter=''){
     `;
     container.appendChild(row);
   });
-  el('totalCount').innerText = Object.keys(state.list).length;
+  var _tc = el('totalCount');
+  if(_tc) _tc.innerText = Object.keys(state.list).length;
   // 附加编辑处理程序
   document.querySelectorAll('.editWeight').forEach(inp=>{
     inp.addEventListener('change', e=>{
@@ -2450,7 +3112,13 @@ window.__pwRenderWheel = function(){ renderWheel(); };
   var toMainBtn = document.getElementById('toMainBtn');
   var current = 'main';
   var transitioning = false;
+  // M3 界面激活时，老切换逻辑（含全局手势）完全让位
+  function m3Active(){
+    var r = document.getElementById('m3Root');
+    return !!(r && r.classList.contains('m3-on'));
+  }
   function goWheel(){
+    if(m3Active()) return;
     if(transitioning || current === 'wheel') return;
     transitioning = true; current = 'wheel';
     pageMain.classList.add('slide-left');
@@ -2461,6 +3129,7 @@ window.__pwRenderWheel = function(){ renderWheel(); };
     setTimeout(function(){ transitioning = false; }, 480);
   }
   function goMain(){
+    if(m3Active()) return;
     if(transitioning || current === 'main') return;
     transitioning = true; current = 'main';
     pageWheel.classList.remove('active');
@@ -2475,12 +3144,1567 @@ window.__pwRenderWheel = function(){ renderWheel(); };
   var x=0, y=0, t=0;
   document.addEventListener('touchstart', function(e){ if(e.touches.length!==1) return; x=e.touches[0].clientX; y=e.touches[0].clientY; t=Date.now(); });
   document.addEventListener('touchmove', function(e){ }, {passive:false});
-  document.addEventListener('touchend', function(e){ if(e.changedTouches.length!==1) return; var dx=e.changedTouches[0].clientX-x; var dy=e.changedTouches[0].clientY-y; var dt=Date.now()-t; var w=window.innerWidth; if(Math.abs(dx)>w*0.15 && Math.abs(dx)>Math.abs(dy)*1.2 && dt<1500){ if(current==='main' && dx<0) goWheel(); else if(current==='wheel' && dx>0) goMain(); } });
+  document.addEventListener('touchend', function(e){ if(m3Active()) return; if(e.changedTouches.length!==1) return; var dx=e.changedTouches[0].clientX-x; var dy=e.changedTouches[0].clientY-y; var dt=Date.now()-t; var w=window.innerWidth; if(Math.abs(dx)>w*0.15 && Math.abs(dx)>Math.abs(dy)*1.2 && dt<1500){ if(current==='main' && dx<0) goWheel(); else if(current==='wheel' && dx>0) goMain(); } });
   var mx=0, my=0, mt=false;
   document.addEventListener('mousedown', function(e){ mx=e.clientX; my=e.clientY; mt=true; });
-  document.addEventListener('mouseup', function(e){ if(!mt) return; mt=false; var dx=e.clientX-mx; var dy=e.clientY-my; var w=window.innerWidth; if(Math.abs(dx)>w*0.18 && Math.abs(dx)>Math.abs(dy)*1.5){ if(current==='main' && dx<0) goWheel(); else if(current==='wheel' && dx>0) goMain(); } });
+  document.addEventListener('mouseup', function(e){ if(m3Active()) return; if(!mt) return; mt=false; var dx=e.clientX-mx; var dy=e.clientY-my; var w=window.innerWidth; if(Math.abs(dx)>w*0.18 && Math.abs(dx)>Math.abs(dy)*1.5){ if(current==='main' && dx<0) goWheel(); else if(current==='wheel' && dx>0) goMain(); } });
 })();
 
 </script>
+
+<!-- ==================== M3 UI (追加) ==================== -->
+/* ============================================================
+   M3 新界面 DOM
+   ============================================================ */
+<div id="m3Root">
+  <!-- 顶部应用栏 -->
+  <div class="m3-appbar">
+    <div>
+      <h1 class="m3-appbar-title">随机抽人</h1>
+      <div class="m3-appbar-sub">权重抽取 · 转盘抽奖</div>
+    </div>
+    <div class="m3-appbar-spacer"></div>
+    <button class="m3-iconbtn" id="m3BgBtn" title="背景选择" aria-label="背景选择">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7a9.3 9.3 0 1 0 0 18.6c1.5 0 2.2-.9 2.2-1.9 0-1-.8-1.6-.8-2.5 0-.8.7-1.5 1.6-1.5h1.4a4.4 4.4 0 0 0 4.4-4.4c0-4.6-4-8.3-8.8-8.3Z"/><circle cx="7.5" cy="11.5" r="1.2" fill="currentColor"/><circle cx="10" cy="7.5" r="1.2" fill="currentColor"/><circle cx="14.5" cy="7" r="1.2" fill="currentColor"/></svg>
+    </button>
+    <button class="m3-iconbtn" id="m3AdvBtn" title="高级设置" aria-label="高级设置">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h9M17 18h3"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="18" r="2"/></svg>
+    </button>
+  </div>
+
+  <!-- ================= 主界面：抽取 ================= -->
+  <div class="m3-page m3-active" id="m3PageDraw">
+    <!-- 抽取舞台 -->
+    <div class="m3-stage">
+      <div class="m3-stage-value" id="m3ResultValue">准备就绪</div>
+      <div class="m3-stage-hint" id="m3ResultHint">点击下方按钮开始抽取</div>
+      <button class="m3-fab" id="m3DrawBtn">开 始 抽 取</button>
+    </div>
+
+    <!-- 抽取数量 -->
+    <div class="m3-card">
+      <div class="m3-card-head">
+        <h2 class="m3-card-title"><span class="m3-dot"></span>抽取数量</h2>
+        <span class="m3-btn m3-btn--text m3-btn--sm" id="m3MaxBtn" role="button" tabindex="0">全部</span>
+      </div>
+      <div class="m3-stepper">
+        <button class="m3-step-btn" id="m3Minus" aria-label="减少">−</button>
+        <input class="m3-step-val" id="m3Count" type="number" min="1" value="1" inputmode="numeric" aria-label="抽取数量">
+        <button class="m3-step-btn" id="m3Plus" aria-label="增加">+</button>
+        <div style="flex:1"></div>
+        <span class="m3-bg-tag" id="m3PoolInfo">共 0 人</span>
+      </div>
+    </div>
+
+    <!-- 最近抽取结果 -->
+    <div class="m3-card">
+      <div class="m3-card-head">
+        <h2 class="m3-card-title"><span class="m3-dot"></span>最近抽取结果</h2>
+        <button class="m3-btn m3-btn--text m3-btn--sm" id="m3ClearHist">清空</button>
+      </div>
+      <div class="m3-chips" id="m3History"><span class="m3-bg-tag">暂无记录</span></div>
+    </div>
+
+    <!-- 人员名单 -->
+    <div class="m3-card">
+      <div class="m3-card-head">
+        <h2 class="m3-card-title"><span class="m3-dot"></span>人员名单</h2>
+        <span class="m3-bg-tag" id="m3ListCount">0 人</span>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <input class="m3-input" id="m3Search" placeholder="搜索姓名…" aria-label="搜索姓名" style="height:44px;">
+        <button class="m3-btn m3-btn--outlined" id="m3ResetDefault" style="flex-shrink:0;" title="恢复默认名单">重置</button>
+      </div>
+      <div class="m3-list" id="m3NameList"></div>
+      <div class="m3-addrow">
+        <input class="m3-input" id="m3NewName" placeholder="新增姓名" aria-label="新增姓名" style="height:44px;">
+        <input class="m3-input m3-input--w" id="m3NewWeight" type="number" step="0.1" min="0" value="1" aria-label="初始权重">
+        <button class="m3-btn" id="m3AddConfirm" style="flex:0 0 auto;">添加</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 副界面：转盘 ================= -->
+  <div class="m3-page" id="m3PageWheel">
+    <div class="m3-card" style="text-align:center;">
+      <div class="m3-wheel-result" id="m3WheelResult">准备就绪</div>
+      <div class="m3-wheel-wrap">
+        <div class="m3-wheel-center-wrap">
+          <div class="m3-wheel-canvas-holder" id="m3WheelHolder">
+            <div class="m3-wheel-rim"></div>
+            <div class="m3-wheel-pointer">▼</div>
+          </div>
+        </div>
+      </div>
+      <button class="m3-fab" id="m3SpinBtn" style="margin:0 auto;">转 动 转 盘</button>
+      <div style="display:flex; gap:8px; justify-content:center; margin-top:14px; flex-wrap:wrap;">
+        <button class="m3-btn m3-btn--outlined m3-btn--sm" id="m3WheelReset">重置奖池</button>
+        <button class="m3-btn m3-btn--outlined m3-btn--sm" id="m3WheelExport">导出结果</button>
+        <button class="m3-btn m3-btn--outlined m3-btn--sm" id="m3WheelImport">导入文件</button>
+        <input type="file" id="m3WheelFile" accept=".json" style="display:none;">
+      </div>
+    </div>
+
+    <div class="m3-card">
+      <div class="m3-card-head">
+        <h2 class="m3-card-title"><span class="m3-dot"></span>奖池</h2>
+        <span class="m3-bg-tag" id="m3PoolCount">0 项</span>
+      </div>
+      <div class="m3-pool-list" id="m3PoolList"></div>
+    </div>
+
+    <div class="m3-card">
+      <div class="m3-card-head">
+        <h2 class="m3-card-title"><span class="m3-dot"></span>抽取记录</h2>
+        <button class="m3-btn m3-btn--text m3-btn--sm" id="m3WheelClearHist">清空</button>
+      </div>
+      <div class="m3-chips" id="m3WheelHistory"><span class="m3-bg-tag">暂无记录</span></div>
+    </div>
+  </div>
+
+  <!-- 底部浮层组：主/副切换胶囊 + UI 版本切换（垂直排列，不拉伸） -->
+  <div class="m3-dock-group">
+    <div class="m3-switch-dock" id="m3SwitchDock">
+      <div class="m3-switch-glider" id="m3Glider"></div>
+      <button class="m3-switch-btn m3-sel" id="m3ToDraw">抽 人</button>
+      <button class="m3-switch-btn" id="m3ToWheel">转 盘</button>
+    </div>
+    <div class="m3-version-bar">
+      <button class="m3-vbtn" id="m3GoClassic">经典界面</button>
+      <button class="m3-vbtn m3-vbtn--on" id="m3GoModern">现代样式</button>
+    </div>
+  </div>
+</div>
+
+<!-- 背景选择弹窗 -->
+<div class="m3-scrim" id="m3BgScrim">
+  <div class="m3-dialog">
+    <div class="m3-dialog-head">
+      <h3>背景选择</h3>
+      <button class="m3-iconbtn" data-m3-close="m3BgScrim" aria-label="关闭">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="m3-dialog-body">
+      <div class="m3-bg-grid" id="m3BgGrid"></div>
+      <div class="m3-bg-note" id="m3BgNote"></div>
+      <div class="m3-switch-row">
+        <div class="m3-switch-text">
+          <b>液态玻璃（实验性）</b>
+          <span>把按钮、弹窗、卡片换成液态玻璃材质</span>
+        </div>
+        <button class="m3-switch" id="m3LgSwitch" role="switch" aria-checked="false" aria-label="液态玻璃">
+          <span class="m3-knob"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 高级设置弹窗 -->
+<div class="m3-scrim" id="m3AdvScrim">
+  <div class="m3-dialog">
+    <div class="m3-dialog-head">
+      <h3>高级设置</h3>
+      <button class="m3-iconbtn" data-m3-close="m3AdvScrim" aria-label="关闭">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="m3-dialog-body">
+      <div class="m3-field">
+        <label>权重更新量（抽中后乘以）</label>
+        <input class="m3-input" id="m3Multiplier" type="number" step="0.1" min="0">
+      </div>
+      <div class="m3-field">
+        <label>抽取动画</label>
+        <select class="m3-input" id="m3AnimSel">
+          <option value="roulette">轮盘式</option>
+          <option value="fade">渐显式</option>
+          <option value="none">无动画</option>
+        </select>
+      </div>
+      <div class="m3-field">
+        <label>冷却时间（秒）</label>
+        <input class="m3-input" id="m3CooldownSec" type="number" min="0" step="1">
+      </div>
+
+      <div class="m3-field">
+        <label>导入名单（JSON 格式：{"名字": 1.0, ...}）</label>
+        <textarea class="m3-input" id="m3ImportJson" rows="4"
+          style="height:auto; padding:12px 14px; line-height:1.5; resize:vertical; font-family:ui-monospace,monospace; font-size:13px;"
+          placeholder='{"张三": 1.0, "李四": 1.0}'></textarea>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="m3-btn" id="m3ImportBtn">导入名单</button>
+        <button class="m3-btn m3-btn--outlined" id="m3ExportBtn">导出名单</button>
+        <button class="m3-btn m3-btn--outlined" id="m3DownloadBtn">下载 JSON</button>
+        <button class="m3-btn m3-btn--outlined" id="m3PickFileBtn">选择本地文件</button>
+        <input type="file" id="m3ImportFile" accept=".json" style="display:none;">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 抽人页专用转盘弹窗（与老 UI 转盘一致） -->
+<div class="m3-scrim" id="m3DrawWheelScrim">
+  <div class="m3-dialog m3-wheel-dialog">
+    <div class="m3-dialog-head">
+      <h3>抽取中…</h3>
+      <button class="m3-iconbtn" data-m3-close="m3DrawWheelScrim" aria-label="关闭">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="m3-wheel-result" id="m3DrawWheelResult">准备抽取</div>
+    <div class="m3-wheel-sub" id="m3DrawWheelSub">转盘转动中，请稍候…</div>
+    <div class="m3-wheel-center-wrap">
+      <div class="m3-wheel-canvas-holder" id="m3DrawWheelHolder">
+        <div class="m3-wheel-rim"></div>
+        <div class="m3-wheel-pointer">▼</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 抽取动画弹窗 -->
+<div class="m3-scrim" id="m3AnimScrim">
+  <div class="m3-dialog">
+    <div class="m3-dialog-head">
+      <h3 id="m3AnimTitle">抽取中…</h3>
+      <button class="m3-iconbtn" id="m3AnimCancel" data-m3-close="m3AnimScrim" aria-label="关闭">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="m3-anim-box" id="m3AnimBody">
+      <div class="m3-anim-rolling" id="m3AnimText">???</div>
+      <div class="m3-bg-tag">请稍候…</div>
+    </div>
+  </div>
+</div>
+
+<!-- UI 切换加载动画 -->
+<div id="m3UIFade">
+  <div class="loader" aria-hidden="true">
+    <svg width="100" height="100" viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <mask id="m3mask">
+          <polygon points="0,0 100,0 100,100 0,100" fill="black"></polygon>
+          <polygon points="25,25 75,25 50,75" fill="white"></polygon>
+          <polygon points="50,25 75,75 25,75" fill="white"></polygon>
+          <polygon points="35,35 65,35 50,65" fill="white"></polygon>
+          <polygon points="35,35 65,35 50,65" fill="white"></polygon>
+          <polygon points="35,35 65,35 50,65" fill="white"></polygon>
+          <polygon points="35,35 65,35 50,65" fill="white"></polygon>
+        </mask>
+      </defs>
+    </svg>
+    <div class="box"></div>
+  </div>
+  <div class="m3-fade-label">切换界面…</div>
+</div>
+<style>
+/* 与老 loader 完全一致的动画集合 */
+#m3UIFade .loader{
+  --color-one:#ffbf48;
+  --color-two:#be4a1d;
+  --color-three:#ffbf4780;
+  --color-four:#bf4a1d80;
+  --color-five:#ffbf4740;
+  --time-animation:2s;
+  --size:1;
+  position:relative;
+  border-radius:50%;
+  transform:scale(.68);
+  box-shadow:0 0 25px 0 var(--color-three), 0 20px 50px 0 var(--color-four);
+  animation:m3colorize calc(var(--time-animation) * 3) ease-in-out infinite;
+  width:100px; height:100px;
+}
+#m3UIFade .loader::before{
+  content:""; position:absolute; top:0; left:0;
+  width:100px; height:100px; border-radius:50%;
+  border-top:solid 1px var(--color-one);
+  border-bottom:solid 1px var(--color-two);
+  background:linear-gradient(180deg,var(--color-five),var(--color-four));
+  box-shadow:inset 0 10px 10px 0 var(--color-three), inset 0 -10px 10px 0 var(--color-four);
+}
+#m3UIFade .loader .box{
+  position:absolute; top:0; left:0;
+  width:100px; height:100px;
+  background:linear-gradient(180deg,var(--color-one) 30%,var(--color-two) 70%);
+  mask:url(#m3mask);
+  -webkit-mask:url(#m3mask);
+}
+#m3UIFade .loader svg{
+  position:absolute; top:0; left:0;
+  width:100px; height:100px;
+}
+#m3UIFade .loader svg mask{
+  filter:contrast(15);
+  animation:m3roundness calc(var(--time-animation) / 2) linear infinite;
+}
+#m3UIFade .loader svg mask polygon{ filter:blur(7px); }
+#m3UIFade .loader svg mask polygon:nth-child(1){ transform-origin:75% 25%; transform:rotate(90deg); }
+#m3UIFade .loader svg mask polygon:nth-child(2){ transform-origin:50% 50%; animation:m3rotation var(--time-animation) linear infinite reverse; }
+#m3UIFade .loader svg mask polygon:nth-child(3){ transform-origin:50% 60%; animation:m3rotation var(--time-animation) linear infinite; animation-delay:calc(var(--time-animation) / -3); }
+#m3UIFade .loader svg mask polygon:nth-child(4){ transform-origin:40% 40%; animation:m3rotation var(--time-animation) linear infinite reverse; }
+#m3UIFade .loader svg mask polygon:nth-child(5){ transform-origin:40% 40%; animation:m3rotation var(--time-animation) linear infinite reverse; animation-delay:calc(var(--time-animation) / -2); }
+#m3UIFade .loader svg mask polygon:nth-child(6){ transform-origin:60% 40%; animation:m3rotation var(--time-animation) linear infinite; }
+#m3UIFade .loader svg mask polygon:nth-child(7){ transform-origin:60% 40%; animation:m3rotation var(--time-animation) linear infinite; animation-delay:calc(var(--time-animation) / -1.5); }
+@keyframes m3rotation{ 0%{ transform:rotate(0deg);} 100%{ transform:rotate(360deg);} }
+@keyframes m3roundness{ 0%{ filter:contrast(15);} 20%{ filter:contrast(3);} 40%{ filter:contrast(3);} 60%{ filter:contrast(15);} 100%{ filter:contrast(15);} }
+@keyframes m3colorize{ 0%{ filter:hue-rotate(0deg);} 20%{ filter:hue-rotate(-30deg);} 40%{ filter:hue-rotate(-60deg);} 60%{ filter:hue-rotate(-90deg);} 80%{ filter:hue-rotate(-45deg);} 100%{ filter:hue-rotate(0deg);} }
+</style>
+
+<script>
+/* ============================================================
+   M3 UI 独立逻辑层（与老 UI 共享 state / localStorage）
+   ============================================================ */
+(function(){
+  'use strict';
+  var root = document.getElementById('m3Root');
+  if(!root) return;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var LS_UI   = 'uiVersion';        // 'classic' | 'm3'
+  var LS_LG   = 'm3LiquidGlass';    // '1' | '0'
+  var LS_BG   = 'bgMode';
+
+  /* ---------- 背景预设（老 6 种 + 新动态预设） ---------- */
+  var BG_LIST = [
+    {id:'gradient', name:'渐变彩',       tag:'暖色径向', cls:'thumb-grad'},
+    {id:'dynamic',  name:'动态渐变彩',   tag:'旋转光晕', cls:'thumb-dynamic'},
+    {id:'mint',     name:'薄荷青',       tag:'浅色清新', cls:'thumb-mint'},
+    {id:'sakura',   name:'樱花粉',       tag:'浅色柔光', cls:'thumb-sakura'},
+    {id:'grid',     name:'网格白',       tag:'浅色网格', cls:'thumb-grid'},
+    {id:'aurora',   name:'极光蓝绿',     tag:'动态深色', cls:'thumb-aurora'},
+    {id:'ocean',    name:'深海蓝',       tag:'动态深色', cls:'thumb-ocean'},
+    {id:'dark',     name:'炫酷黑',       tag:'字符跳动', cls:'thumb-dark'},
+    {id:'cube',     name:'方块黑',       tag:'几何纹',   cls:'thumb-cube'},
+    {id:'slate',    name:'石墨灰',       tag:'沉稳深色', cls:'thumb-slate'},
+    {id:'skew',     name:'斜纹黑',       tag:'立方体',   cls:'thumb-skew'},
+    {id:'ember',    name:'余烬橙',       tag:'动态暖色', cls:'thumb-ember'}
+  ];
+  var DARK_BG = {dark:1, cube:1, skew:1, aurora:1, ocean:1, slate:1, ember:1};
+
+  // 老 UI 只支持这 6 种；新预设需回落到最接近的一种，避免两套逻辑打架
+  var LEGACY_BG = {gradient:1, dark:1, skew:1, grid:1, dynamic:1, cube:1};
+  var BG_FALLBACK = {
+    mint:   {to:'gradient', why:'薄荷青仅在 M3 界面生效，经典界面暂用「渐变彩」'},
+    sakura: {to:'dynamic',  why:'樱花粉仅在 M3 界面生效，经典界面暂用「动态渐变彩」'},
+    aurora: {to:'dynamic',  why:'极光蓝绿仅在 M3 界面生效，经典界面暂用「动态渐变彩」'},
+    ocean:  {to:'cube',     why:'深海蓝仅在 M3 界面生效，经典界面暂用「方块黑」'},
+    slate:  {to:'skew',     why:'石墨灰仅在 M3 界面生效，经典界面暂用「斜纹黑」'},
+    ember:  {to:'cube',     why:'余烬橙仅在 M3 界面生效，经典界面暂用「方块黑」'}
+  };
+  function isM3UI(){
+    return document.getElementById('m3Root').classList.contains('m3-on');
+  }
+
+  /* ---------- 新增背景层（运行时注入，避免改老 CSS） ---------- */
+  function ensureBgLayers(){
+    if(document.getElementById('m3BgAurora')) return;
+    var st = document.createElement('style');
+    st.textContent = [
+      '.m3-bg-aurora,.m3-bg-ocean,.m3-bg-mint,.m3-bg-sakura,.m3-bg-slate,.m3-bg-ember{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity .7s ease;}',
+      '.m3-bg-aurora.active,.m3-bg-ocean.active,.m3-bg-mint.active,.m3-bg-sakura.active,.m3-bg-slate.active,.m3-bg-ember.active{opacity:1;}',
+      '.m3-bg-aurora{background:linear-gradient(140deg,#042f2e,#0b6bcb 35%,#7c3aed 65%,#0ea5a4);background-size:200% 200%;animation:m3bgShift 18s ease-in-out infinite;}',
+      '.m3-bg-ocean{background:linear-gradient(170deg,#0a1a2f,#0d4a6b 45%,#1288a8 75%,#7fd8e8);background-size:200% 200%;animation:m3bgShift 22s ease-in-out infinite;}',
+      '.m3-bg-mint{background:linear-gradient(160deg,#e8fbf4,#c9f2e6 40%,#a7e8d8 70%,#8fdcc8);}',
+      '.m3-bg-sakura{background:linear-gradient(150deg,#fff5f8,#ffd9e4 40%,#f7b6c8 70%,#e7a0c4);}',
+      '.m3-bg-slate{background:linear-gradient(155deg,#1a1f26,#2c3540 55%,#465666 100%);}',
+      '.m3-bg-ember{background:linear-gradient(150deg,#1c1208,#8a4a00 45%,#e2761a 75%,#ffc06b);background-size:200% 200%;animation:m3bgShift 20s ease-in-out infinite;}',
+      '@keyframes m3bgShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}'
+    ].join('');
+    document.head.appendChild(st);
+    ['aurora','ocean','mint','sakura','slate','ember'].forEach(function(k){
+      var d = document.createElement('div');
+      d.className = 'm3-bg-' + k;
+      d.id = 'm3Bg' + k.charAt(0).toUpperCase() + k.slice(1);
+      d.setAttribute('aria-hidden','true');
+      document.body.insertBefore(d, document.body.firstChild);
+    });
+  }
+
+  /* ---------- 背景应用（复用老 applyBg 的核心，加新预设） ---------- */
+  function applyBgMode(mode, silent){
+    if(!mode) mode = 'gradient';
+    // 记录用户「想要」的背景（新 UI 的完整清单）
+    var wanted = mode;
+    var note = '';
+    // 老 UI 模式下，新预设回落到老预设，避免背景混用
+    if(!isM3UI() && !LEGACY_BG[mode]){
+      var fb = BG_FALLBACK[mode];
+      mode = fb ? fb.to : 'gradient';
+      note = fb ? ('⚠️ ' + fb.why) : '';
+    }
+    if(!silent){ try{ localStorage.setItem('bgWanted', wanted); }catch(e){} }
+    var isDark = !!DARK_BG[mode];
+    document.body.classList.toggle('dark-mode', isDark);
+    root.classList.toggle('m3-dark', isDark);
+
+    var map = {dark:'jpMatrix', skew:'bgSkew', grid:'bgGrid', dynamic:'bgDynamic', cube:'bgCube'};
+    ['jpMatrix','bgSkew','bgGrid','bgDynamic','bgCube'].forEach(function(id){
+      var n = document.getElementById(id);
+      if(n) n.classList.remove('active');
+    });
+    var target = map[mode];
+    if(target){
+      var el2 = document.getElementById(target);
+      if(el2) el2.classList.add('active');
+    }
+    ['aurora','ocean','mint','sakura','slate','ember'].forEach(function(k){
+      var n = document.getElementById('m3Bg' + k.charAt(0).toUpperCase() + k.slice(1));
+      if(n) n.classList.toggle('active', mode === k);
+    });
+
+    var htmlEl = document.documentElement;
+    var bgMap = {
+      gradient:'', dark:'#05050a', skew:'#181c21', grid:'#F3F3F3',
+      dynamic:'#ffe8f3', cube:'#1d1d1d',
+      aurora:'#042f2e', ocean:'#0a1a2f', mint:'#e8fbf4',
+      sakura:'#fff5f8', slate:'#1a1f26', ember:'#1c1208'
+    };
+    if(bgMap.hasOwnProperty(mode)){
+      htmlEl.style.background = bgMap[mode];
+      htmlEl.style.backgroundAttachment = 'fixed';
+    }
+
+    try{ localStorage.setItem(LS_BG, mode); }catch(e){}
+    // 同步老 UI 单选组
+    var oldRadios = document.querySelectorAll('input[name="bgMode"]');
+    for(var i=0;i<oldRadios.length;i++){
+      oldRadios[i].checked = (oldRadios[i].value === mode);
+    }
+    // 刷新新 UI 选中态（按「想要」的背景高亮，而不是回落后的）
+    var all = document.querySelectorAll('.m3-bg-opt');
+    for(var k2=0;k2<all.length;k2++){
+      all[k2].classList.toggle('m3-sel', all[k2].getAttribute('data-bg') === wanted);
+    }
+    var noteEl = $('m3BgNote');
+    if(noteEl){
+      if(note){ noteEl.textContent = note; noteEl.classList.add('m3-show'); }
+      else { noteEl.textContent = ''; noteEl.classList.remove('m3-show'); }
+    }
+  }
+
+  /* ---------- 构建背景选项 ---------- */
+  function buildBgGrid(){
+    var grid = $('m3BgGrid');
+    if(!grid) return;
+    var saved = 'gradient';
+    try{ saved = localStorage.getItem(LS_BG) || 'gradient'; }catch(e){}
+    grid.innerHTML = '';
+    BG_LIST.forEach(function(b){
+      var d = document.createElement('div');
+      d.className = 'm3-bg-opt' + (b.id === saved ? ' m3-sel' : '');
+      d.setAttribute('data-bg', b.id);
+      d.setAttribute('role','button');
+      d.setAttribute('tabindex','0');
+      d.innerHTML = '<div class="m3-bg-thumb ' + b.cls + '"></div>' +
+                    '<div class="m3-bg-name">' + b.name + '</div>' +
+                    '<div class="m3-bg-tag">' + b.tag + '</div>';
+      var pick = function(){ applyBgMode(b.id); };
+      d.addEventListener('click', pick);
+      d.addEventListener('keydown', function(ev){
+        if(ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); }
+      });
+      grid.appendChild(d);
+    });
+  }
+
+  /* ---------- 液态玻璃开关 ---------- */
+  function applyLiquidGlass(on){
+    // 仅底部两个胶囊使用液态玻璃
+    var nodes = root.querySelectorAll('.m3-switch-dock, .m3-version-bar');
+    for(var i=0;i<nodes.length;i++){
+      nodes[i].classList.toggle('m3-lg', !!on);
+    }
+    var sw = $('m3LgSwitch');
+    if(sw){
+      sw.classList.toggle('m3-on', !!on);
+      sw.setAttribute('aria-checked', on ? 'true' : 'false');
+    }
+    try{ localStorage.setItem(LS_LG, on ? '1' : '0'); }catch(e){}
+  }
+  function initLiquidGlass(){
+    var on = false;
+    try{ on = localStorage.getItem(LS_LG) === '1'; }catch(e){}
+    applyLiquidGlass(on);
+  }
+
+  /* ---------- 弹窗开关 ---------- */
+  function openScrim(id){
+    var s = $(id);
+    if(s) s.classList.add('m3-open');
+  }
+  function closeScrim(id){
+    var s = $(id);
+    if(s) s.classList.remove('m3-open');
+  }
+  function bindScrims(){
+    var closers = document.querySelectorAll('[data-m3-close]');
+    for(var i=0;i<closers.length;i++){
+      (function(btn){
+        btn.addEventListener('click', function(){ closeScrim(btn.getAttribute('data-m3-close')); });
+      })(closers[i]);
+    }
+    ['m3BgScrim','m3AdvScrim','m3AnimScrim','m3DrawWheelScrim'].forEach(function(id){
+      var s = $(id);
+      if(!s) return;
+      s.addEventListener('click', function(ev){
+        if(ev.target === s){
+          s.classList.remove('m3-open');
+          var db = $('m3DrawBtn');
+          if(db) db.disabled = false;
+        }
+      });
+    });
+    document.addEventListener('keydown', function(ev){
+      if(ev.key === 'Escape'){
+        ['m3BgScrim','m3AdvScrim','m3AnimScrim','m3DrawWheelScrim'].forEach(function(id){ closeScrim(id); });
+        var db = $('m3DrawBtn'); if(db) db.disabled = false;
+      }
+    });
+  }
+
+  /* ---------- 主界面：名单渲染 ---------- */
+  function renderM3List(){
+    var box = $('m3NameList');
+    if(!box) return;
+    var kw = ($('m3Search') ? $('m3Search').value : '').trim().toLowerCase();
+    var s = state;
+    if(!s || !s.list) return;
+    var names = Object.keys(s.list).filter(function(n){
+      return !kw || n.toLowerCase().indexOf(kw) >= 0;
+    });
+    box.innerHTML = '';
+    if(names.length === 0){
+      box.innerHTML = '<div class="m3-bg-tag" style="padding:14px 4px;">没有匹配的人员</div>';
+      return;
+    }
+    names.forEach(function(name){
+      var row = document.createElement('div');
+      row.className = 'm3-row';
+      var initial = name.trim().charAt(0) || '?';
+      row.innerHTML = '<div class="m3-avatar">' + escapeHtml(initial) + '</div>' +
+        '<div class="m3-row-main"><div class="m3-row-name">' + escapeHtml(name) + '</div>' +
+        '<div class="m3-row-sub">权重</div></div>' +
+        '<div class="m3-row-actions">' +
+        '<input class="m3-w-input" type="number" step="0.1" min="0" value="' +
+        (Math.round((s.list[name] || 0) * 100) / 100) + '" aria-label="' + escapeHtml(name) + ' 的权重">' +
+        '<button class="m3-del-btn" aria-label="删除 ' + escapeHtml(name) + '" title="删除">' +
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>' +
+        '</button></div>';
+      var inp = row.querySelector ? row.querySelector('.m3-w-input') : null;
+      if(inp) inp.addEventListener('change', function(){
+        var v = parseFloat(inp.value);
+        if(isNaN(v) || v < 0) v = 0;
+        s.list[name] = v;
+        inp.value = v;
+        if(typeof saveState === 'function') saveState();
+      });
+      var del = row.querySelector ? row.querySelector('.m3-del-btn') : null;
+      if(del) del.addEventListener('click', function(){
+        if(!confirm('确定删除「' + name + '」？')) return;
+        delete s.list[name];
+        delete s.cooldowns[name];
+        saveState();
+        renderM3List();
+        if(typeof renderList === 'function') renderList();
+      });
+      box.appendChild(row);
+    });
+    var cnt = Object.keys(s.list).length;
+    if($('m3ListCount')) $('m3ListCount').textContent = cnt + ' 人';
+    if($('m3PoolInfo')) $('m3PoolInfo').textContent = '共 ' + cnt + ' 人';
+    if($('m3Count')) $('m3Count').max = Math.max(1, cnt);
+  }
+
+  function escapeHtml(t){
+    return String(t).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'"',"'":'&#39;'})[c];
+    });
+  }
+
+  /* ---------- 主界面：历史渲染 ---------- */
+  function renderM3History(){
+    var box = $('m3History');
+    if(!box) return;
+    var s = state;
+    if(!s || !s.history || s.history.length === 0){
+      box.innerHTML = '<span class="m3-bg-tag">暂无记录</span>';
+      return;
+    }
+    box.innerHTML = '';
+    function fmtTime(t){
+      if(!t && t !== 0) return '';
+      if(typeof t === 'number'){
+        var d = new Date(t);
+        if(isNaN(d.getTime())) return '';
+        return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' +
+               ('0'+d.getDate()).slice(-2) + ' ' +
+               ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2);
+      }
+      return String(t);
+    }
+    s.history.slice(0, 20).forEach(function(h){
+      var text = '';
+      if(h && typeof h === 'object'){
+        if(Array.isArray(h.results)) text = h.results.join('、');
+        else if(h.name) text = h.name;
+        else if(h.n) text = h.n;
+        else text = String(h);
+      } else text = String(h);
+      var c = document.createElement('span');
+      c.className = 'm3-chip';
+      var tm = (h && typeof h === 'object') ? fmtTime(h.time) : '';
+      c.textContent = text;
+      if(tm){
+        var sm = document.createElement('span');
+        sm.className = 'm3-chip-time';
+        sm.textContent = tm;
+        c.appendChild(sm);
+        c.title = text + ' · ' + tm;
+      }
+      box.appendChild(c);
+    });
+  }
+
+  /* ---------- 主界面：抽取 ---------- */
+  function m3Draw(){
+    var s = state;
+    if(!s) return;
+    var countEl = $('m3Count');
+    var count = countEl ? parseInt(countEl.value, 10) : 1;
+    if(isNaN(count) || count < 1) count = 1;
+    var total = Object.keys(s.list).length;
+    if(!total){ alert('名单为空'); return; }
+    if(count > total) count = total;
+
+    // 转盘奖池只用「当前可抽」的人（排除冷却中与权重为 0 的）
+    var eligible = (typeof getEligibleList === 'function') ? getEligibleList(s.list) : s.list;
+    var pool = {};
+    Object.keys(eligible).forEach(function(k){
+      var w = Number(eligible[k]) || 0;
+      if(w > 0) pool[k] = Math.round(w * 100) / 100;
+    });
+    if(Object.keys(pool).length === 0){ alert('没有可用候选人（可能都在冷却中或权重为 0）'); return; }
+
+    // 先算出结果，再让转盘转到对应扇区
+    var results = (typeof pickSimulated === 'function')
+      ? pickSimulated(count)
+      : (typeof pickMultiple === 'function' ? pickMultiple(count) : []);
+    var winner = results && results[0] ? results[0] : Object.keys(pool)[0];
+
+    openScrim('m3DrawWheelScrim');
+    if($('m3DrawWheelResult')) $('m3DrawWheelResult').textContent = '抽取中…';
+    if($('m3DrawWheelSub')) $('m3DrawWheelSub').textContent = '正在转动转盘';
+
+    var btn = $('m3DrawBtn');
+    if(btn) btn.disabled = true;
+
+    // 等弹窗布局完成再绘制
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        buildDrawWheelCanvas();
+        var keys = Object.keys(pool);
+        var sum = keys.reduce(function(a, k){ return a + pool[k]; }, 0);
+        // 计算目标角度：让中奖扇区中线对齐指针（顶部）
+        var acc = 0, midSum = 0;
+        for(var i = 0; i < keys.length; i++){
+          var ang = (pool[keys[i]] / sum) * 360;
+          if(keys[i] === winner){ midSum = acc + ang / 2; break; }
+          acc += ang;
+        }
+        // 指针在顶部(-90°)，扇区从 -90 开始计算，需旋转 -(midSum) + 若干圈
+        var targetDeg = 360 * 5 - midSum;
+        var fromDeg = dwRot;
+        var toDeg = fromDeg + (((targetDeg - fromDeg) % 360) + 360) % 360 + 360 * 5;
+
+        var dur = 3200, t0 = performance.now();
+        function frame(now){
+          var p = Math.min(1, (now - t0) / dur);
+          var e = 1 - Math.pow(1 - p, 3);
+          dwRot = fromDeg + (toDeg - fromDeg) * e;
+          drawDrawWheel(pool, dwRot);
+          if(p < 1){
+            requestAnimationFrame(frame);
+          } else {
+            dwRot = ((dwRot % 360) + 360) % 360;
+            drawDrawWheel(pool, dwRot);
+            if(btn) btn.disabled = false;
+            if($('m3DrawWheelResult')) $('m3DrawWheelResult').textContent = '抽中：' + winner;
+            if($('m3DrawWheelSub')) $('m3DrawWheelSub').textContent = '共 ' + count + ' 人：' + results.join(' · ');
+            // 应用结果（降权 + 冷却）
+            if(typeof applyPickedResults === 'function' && results.length){
+              applyPickedResults(results);
+            }
+            // 写入历史（老 UI 结构 {time, results}）
+            if(results && results.length){
+              if(!Array.isArray(state.history)) state.history = [];
+              state.history.push({ time: Date.now(), results: results.slice() });
+              if(typeof saveState === 'function') saveState();
+              if(typeof renderHistory === 'function'){ try{ renderHistory(); }catch(e){} }
+            }
+            showM3Result(results);
+            setTimeout(function(){
+              closeScrim('m3DrawWheelScrim');
+            }, 1400);
+          }
+        }
+        requestAnimationFrame(frame);
+      });
+    });
+  }
+
+  function showM3Result(results){
+    var valueEl = $('m3ResultValue');
+    var hintEl = $('m3ResultHint');
+    if(!results) return;
+    var arr = Array.isArray(results) ? results : [results];
+    var names = arr.filter(Boolean).map(function(r){
+      if(r && typeof r === 'object') return r.name || r.n || String(r);
+      return String(r);
+    });
+    if(names.length === 0){
+      if(valueEl) valueEl.textContent = '无可抽取';
+      if(hintEl) hintEl.textContent = '候选人可能都在冷却中或权重为 0';
+      return;
+    }
+    if(valueEl){
+      valueEl.textContent = names.length === 1 ? names[0] : names.length + ' 人';
+      valueEl.classList.remove('m3-pop');
+      void valueEl.offsetWidth;
+      valueEl.classList.add('m3-pop');
+    }
+    if(hintEl){
+      hintEl.textContent = names.length === 1 ? '抽中结果' : names.join(' · ');
+    }
+    renderM3History();
+    renderM3List();
+  }
+
+  /* ---------- 主界面：数量控制 ---------- */
+  function bindCount(){
+    var inp = $('m3Count');
+    if(!inp) return;
+    function clamp(){
+      var v = parseInt(inp.value, 10);
+      if(isNaN(v) || v < 1) v = 1;
+      var total = state ? Object.keys(state.list).length : 999;
+      if(v > total) v = total;
+      inp.value = v;
+      return v;
+    }
+    inp.addEventListener('change', clamp);
+    if($('m3Minus')) $('m3Minus').addEventListener('click', function(){
+      inp.value = clamp() - 1; clamp();
+    });
+    if($('m3Plus')) $('m3Plus').addEventListener('click', function(){
+      inp.value = clamp() + 1; clamp();
+    });
+    if($('m3MaxBtn')){
+      $('m3MaxBtn').addEventListener('click', function(){
+        inp.value = state ? Object.keys(state.list).length : 1;
+        clamp();
+      });
+    }
+  }
+
+  window.__m3Refresh = function(){
+    renderM3List();
+    renderM3History();
+    renderM3Pool();
+    renderM3WheelHistory();
+    syncAdvanced();
+  };
+
+  /* ================= 第二部分：转盘 / 切换 / 初始化 ================= */
+/* ============ 转盘：读取共享奖池数据 ============ */
+  function getPrizes(){
+    try{
+      var raw = localStorage.getItem('pwPrizeData');
+      if(raw){
+        var d = JSON.parse(raw);
+        if(d && d.prizes && typeof d.prizes === 'object'){
+          // 过滤掉 0 值以外还要确认有内容
+          return d.prizes;
+        }
+      }
+    }catch(e){}
+    // 没有持久化数据时，退回老脚本定义的默认奖池，保证转盘不空
+    try{
+      if(typeof defaultPrizes === 'object' && defaultPrizes){
+        return Object.assign({}, defaultPrizes);
+      }
+    }catch(e2){}
+    return null;
+  }
+  function getWheelHistory(){
+    try{
+      var raw = localStorage.getItem('pwPrizeData');
+      if(raw){
+        var d = JSON.parse(raw);
+        if(d && Array.isArray(d.history)) return d.history;
+      }
+    }catch(e){}
+    return [];
+  }
+  function saveWheelData(prizes, history){
+    try{
+      var prev = {};
+      var raw = localStorage.getItem('pwPrizeData');
+      if(raw){ try{ prev = JSON.parse(raw) || {}; }catch(e2){ prev = {}; } }
+      prev.prizes = prizes;
+      prev.history = history;
+      if(!prev.initialPrizes) prev.initialPrizes = Object.assign({}, prizes);
+      localStorage.setItem('pwPrizeData', JSON.stringify(prev));
+    }catch(e){}
+  }
+
+  // 与老 UI 转盘完全一致的 8 色调色板
+  var PALETTE = ['#FFB86B','#FF7AB6','#6BD3FF','#A78BFA','#6BFFB8','#FFD36B','#6B9CFF','#FF6B6B'];
+
+  /* ============ 转盘画布 ============ */
+  var wheelCanvas = null, wheelCtx = null, wheelRot = 0, wheelSpin = false;
+
+  function buildWheelCanvas(){
+    var holder = $('m3WheelHolder');
+    if(!holder || wheelCanvas) return;
+    wheelCanvas = document.createElement('canvas');
+    holder.appendChild(wheelCanvas);
+    wheelCtx = wheelCanvas.getContext('2d');
+  }
+
+  /* 通用绘制：完全复刻老 UI 的轮盘渲染 */
+  function paintWheel(ctx, canvasEl, holderEl, prizes, rotation){
+    if(!ctx || !holderEl) return false;
+    var cw = holderEl.clientWidth || 0;
+    var ch = holderEl.clientHeight || 0;
+    if(cw < 40 || ch < 40) return false;
+
+    var dpr = window.devicePixelRatio || 1;
+    var size = Math.min(cw, ch);
+    canvasEl.width = size * dpr;
+    canvasEl.height = size * dpr;
+    canvasEl.style.width = size + 'px';
+    canvasEl.style.height = size + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var cx = size / 2, cy = size / 2;
+    var radius = Math.min(cx, cy) - 10;
+    ctx.clearRect(0, 0, size, size);
+
+    var entries = Object.keys(prizes || {}).filter(function(k){ return (prizes[k] || 0) > 0; });
+    var total = entries.reduce(function(s, k){ return s + (prizes[k] || 0); }, 0);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate((rotation || 0) * Math.PI / 180);
+
+    if(entries.length === 0 || total <= 0){
+      ctx.fillStyle = '#0b1220';
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return true;
+    }
+
+    // 分段
+    var start = 0;
+    for(var i = 0; i < entries.length; i++){
+      var name = entries[i];
+      var weight = prizes[name] || 0;
+      var angle = (weight / total) * Math.PI * 2;
+
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.fillStyle = PALETTE[i % PALETTE.length];
+      ctx.arc(0, 0, radius, start, start + angle);
+      ctx.closePath();
+      ctx.fill();
+
+      // 标签（老 UI：名字 (权重)，沿半径排布）
+      ctx.save();
+      var mid = start + angle / 2;
+      ctx.rotate(mid);
+      ctx.translate(radius * 0.6, 0);
+      ctx.rotate(Math.PI / 2);
+      ctx.fillStyle = '#06131a';
+      var fs = Math.max(11, radius * 0.068);
+      ctx.font = 'bold ' + fs + 'px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      var label = name + ' (' + weight + ')';
+      if(label.length > 12) label = name.slice(0, 8) + ' (' + weight + ')';
+      ctx.fillText(label, 0, 0);
+      ctx.restore();
+
+      start += angle;
+    }
+
+    // 中心圆（老 UI #07121a，半径 0.18）
+    ctx.beginPath();
+    ctx.fillStyle = '#07121a';
+    ctx.arc(0, 0, radius * 0.18, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+    return true;
+  }
+
+  /* 副界面转盘绘制 */
+  function drawWheel(prizes){
+    var holder = $('m3WheelHolder');
+    if(!holder) return;
+    if(!wheelCtx){ buildWheelCanvas(); if(!wheelCtx) return; }
+    var ok = paintWheel(wheelCtx, wheelCanvas, holder, prizes, wheelRot);
+    if(!ok){
+      var tries = holder._m3Tries = (holder._m3Tries || 0) + 1;
+      if(tries < 40) requestAnimationFrame(function(){ drawWheel(prizes); });
+    } else {
+      holder._m3Tries = 0;
+    }
+  }
+
+  /* 抽人页弹窗转盘绘制 */
+  var dwCanvas = null, dwCtx = null, dwRot = 0;
+  function buildDrawWheelCanvas(){
+    var holder = $('m3DrawWheelHolder');
+    if(!holder || dwCanvas) return;
+    dwCanvas = document.createElement('canvas');
+    holder.insertBefore(dwCanvas, holder.firstChild);
+    dwCtx = dwCanvas.getContext('2d');
+  }
+  function drawDrawWheel(prizes, rotation){
+    var holder = $('m3DrawWheelHolder');
+    if(!holder) return;
+    if(!dwCtx){ buildDrawWheelCanvas(); if(!dwCtx) return; }
+    paintWheel(dwCtx, dwCanvas, holder, prizes, rotation === undefined ? dwRot : rotation);
+  }
+
+  function renderM3Pool(){
+    var box = $('m3PoolList');
+    if(!box) return;
+    var prizes = getPrizes();
+    if(!prizes){ prizes = {}; }
+    var keys = Object.keys(prizes);
+    if($('m3PoolCount')) $('m3PoolCount').textContent = keys.length + ' 项';
+    box.innerHTML = '';
+    if(keys.length === 0){
+      box.innerHTML = '<div class="m3-bg-tag">尚未设置奖池</div>';
+      return;
+    }
+    keys.forEach(function(k, i){
+      var row = document.createElement('div');
+      row.className = 'm3-pool-row';
+      row.innerHTML = '<span class="m3-swatch" style="background:' + PALETTE[i % PALETTE.length] + '"></span>' +
+        '<span class="m3-pool-name">' + escapeHtml(k) + '</span>' +
+        '<span class="m3-pool-w">' + (prizes[k] || 0) + '</span>';
+      box.appendChild(row);
+    });
+  }
+
+  function renderM3WheelHistory(){
+    var box = $('m3WheelHistory');
+    if(!box) return;
+    var h = getWheelHistory();
+    if(!h || h.length === 0){
+      box.innerHTML = '<span class="m3-bg-tag">暂无记录</span>';
+      return;
+    }
+    box.innerHTML = '';
+    function fmtT(t){
+      if(!t && t !== 0) return '';
+      if(typeof t === 'number'){
+        var d = new Date(t);
+        if(isNaN(d.getTime())) return '';
+        return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' +
+               ('0'+d.getDate()).slice(-2) + ' ' +
+               ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2);
+      }
+      return String(t);
+    }
+    h.slice(0, 20).forEach(function(it){
+      var c = document.createElement('span');
+      c.className = 'm3-chip';
+      var nm = (it && it.name) ? it.name : String(it);
+      c.textContent = nm;
+      var tm = (it && it.time) ? fmtT(it.time) : '';
+      if(tm){
+        var sm = document.createElement('span');
+        sm.className = 'm3-chip-time';
+        sm.textContent = tm;
+        c.appendChild(sm);
+        c.title = nm + (it.chance != null ? (' · 概率 ' + it.chance + '%') : '') + ' · ' + tm;
+      }
+      box.appendChild(c);
+    });
+  }
+
+  /* ============ 转盘抽取 ============ */
+  function m3Spin(){
+    if(wheelSpin) return;
+    var prizes = getPrizes();
+    if(!prizes || Object.keys(prizes).length === 0){
+      if($('m3WheelResult')) $('m3WheelResult').textContent = '奖池为空';
+      return;
+    }
+    // 只把剩余数量 > 0 的当作扇区（与绘制保持一致）
+    var keys = Object.keys(prizes).filter(function(k){ return (prizes[k] || 0) > 0; });
+    var total = keys.reduce(function(a, k){ return a + (prizes[k] || 0); }, 0);
+    if(total <= 0){
+      if($('m3WheelResult')) $('m3WheelResult').textContent = '奖品已抽完';
+      return;
+    }
+
+    // 加权抽取
+    var r = Math.random() * total, acc = 0, win = keys[keys.length - 1];
+    for(var i = 0; i < keys.length; i++){
+      acc += (prizes[keys[i]] || 0);
+      if(r <= acc){ win = keys[i]; break; }
+    }
+    var chance = Math.round((prizes[win] || 0) / total * 1000) / 10;
+
+    // 计算中奖扇区中线（角度制，0° 在右侧、顺时针为正）
+    var accDeg = 0, segMidDeg = 0;
+    for(var j = 0; j < keys.length; j++){
+      var aDeg = (prizes[keys[j]] || 0) / total * 360;
+      if(keys[j] === win){ segMidDeg = accDeg + aDeg / 2; break; }
+      accDeg += aDeg;
+    }
+
+    // 与老 UI 相同：指针在顶部(270°)，额外 3~6 圈
+    var extraSpins = 3 + Math.floor(Math.random() * 3);
+    var targetDeg = 360 * extraSpins + (270 - segMidDeg);
+    var startDeg = ((wheelRot % 360) + 360) % 360;
+    var deltaDeg = targetDeg - startDeg;
+    if(deltaDeg < 360 * 3) deltaDeg += 360 * 3;   // 保证至少转 3 圈
+
+    wheelSpin = true;
+    var btn = $('m3SpinBtn');
+    if(btn) btn.disabled = true;
+    if($('m3WheelResult')) $('m3WheelResult').textContent = '抽取中…';
+
+    var duration = 4200;              // 与老 UI 一致
+    var t0 = performance.now();
+    function frame(now){
+      var p = Math.min(1, (now - t0) / duration);
+      var e = 1 - Math.pow(1 - p, 3);  // 先快后慢（老 UI 同款）
+      wheelRot = startDeg + deltaDeg * e;
+      drawWheel(prizes);
+      if(p < 1){
+        requestAnimationFrame(frame);
+      } else {
+        wheelRot = ((startDeg + deltaDeg) % 360 + 360) % 360;
+        drawWheel(prizes);
+        wheelSpin = false;
+        if(btn) btn.disabled = false;
+        if($('m3WheelResult')) $('m3WheelResult').textContent = '抽中：' + win;
+
+        var hist = getWheelHistory();
+        hist.unshift({ time: new Date().toLocaleString(), name: win, chance: chance });
+        var newPrizes = Object.assign({}, prizes);
+        newPrizes[win] = Math.max(0, (newPrizes[win] || 0) - 1);
+        saveWheelData(newPrizes, hist);
+        renderM3Pool();
+        renderM3WheelHistory();
+        if(typeof window.__pwRenderWheel === 'function'){ try{ window.__pwRenderWheel(); }catch(e){} }
+        // 结果弹窗
+        showM3SpinResult(win, chance);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* 转盘结果弹窗 */
+  function showM3SpinResult(name, chance){
+    var title = $('m3AnimTitle');
+    if(title) title.textContent = '抽取结果';
+    var body = $('m3AnimBody');
+    if(body){
+      body.innerHTML =
+        '<div style="text-align:center; padding:8px 0 4px;">' +
+        '<div style="font-size:30px; font-weight:600; margin-bottom:6px; color:var(--m3-on-surface);">' + escapeHtml(name) + '</div>' +
+        '<div style="font-size:13px; color:var(--m3-on-surface-variant);">本次概率 ' + chance + '%</div>' +
+        '</div>';
+    }
+    openScrim('m3AnimScrim');
+  }
+
+  /* ============ 左右滑动切换（阈值调高，更不易误触）============ */
+  function bindVerticalSwipe(){
+    var sx = 0, sy = 0, st = 0, tracking = false;
+    // 与老 UI 完全一致：横向位移 > 屏宽 15%，且 > 纵向 1.2 倍，1500ms 内
+    var MIN_RATIO = 0.15;
+    function onStart(x, y){
+      if(!root.classList.contains('m3-on')) return;
+      if(document.querySelector('.m3-scrim.m3-open')) return;
+      sx = x; sy = y; st = Date.now(); tracking = true;
+    }
+    function onEnd(x, y){
+      if(!tracking) return;
+      tracking = false;
+      var dx = x - sx, dy = y - sy, dt = Date.now() - st;
+      if(dt > 1500) return;
+      if(Math.abs(dx) < Math.abs(dy) * 1.2) return;         // 不够横向
+      var w = root.clientWidth || window.innerWidth || 360;
+      if(Math.abs(dx) < w * MIN_RATIO) return;              // 未达比例阈值
+      var isWheel = $('m3PageWheel').classList.contains('m3-active');
+      if(dx < 0 && !isWheel){ switchPage('wheel'); }        // 左滑 → 转盘
+      else if(dx > 0 && isWheel){ switchPage('draw'); }     // 右滑 → 抽人
+    }
+    root.addEventListener('touchstart', function(e){
+      if(e.touches.length !== 1) return;
+      var t = e.touches[0];
+      onStart(t.clientX, t.clientY);
+    }, { passive:true });
+    root.addEventListener('touchend', function(e){
+      var t = e.changedTouches[0];
+      if(!t) return;
+      onEnd(t.clientX, t.clientY);
+    }, { passive:true });
+
+    var mDown = false;
+    root.addEventListener('mousedown', function(e){
+      if(e.button !== 0) return;
+      mDown = true;
+      onStart(e.clientX, e.clientY);
+    });
+    root.addEventListener('mouseup', function(e){
+      if(!mDown) return;
+      mDown = false;
+      onEnd(e.clientX, e.clientY);
+    });
+  }
+
+  /* ============ 界面切换（主 / 副）============ */
+  function switchPage(which){
+    var draw = $('m3PageDraw'), wheel = $('m3PageWheel');
+    if(!draw || !wheel) return;
+    var glider = $('m3Glider');
+    var bDraw = $('m3ToDraw'), bWheel = $('m3ToWheel');
+    var isWheel = (which === 'wheel');
+
+    draw.classList.toggle('m3-active', !isWheel);
+    wheel.classList.toggle('m3-active', isWheel);
+    if(bDraw) bDraw.classList.toggle('m3-sel', !isWheel);
+    if(bWheel) bWheel.classList.toggle('m3-sel', isWheel);
+    if(glider) glider.style.transform = isWheel ? 'translateX(100%)' : 'translateX(0)';
+    root.scrollTop = 0;
+
+    if(isWheel){
+      buildWheelCanvas();
+      var prizes = getPrizes() || {};
+      // 双 rAF 确保布局完成后再取尺寸
+      requestAnimationFrame(function(){
+        requestAnimationFrame(function(){
+          requestAnimationFrame(function(){ drawWheel(prizes); });
+        });
+      });
+    }
+    try{ localStorage.setItem('m3Page', isWheel ? 'wheel' : 'draw'); }catch(e){}
+  }
+
+  /* ============ 新旧 UI 切换（带加载动画）============ */
+  // 与老 UI 首屏加载动画保持一致：2 秒
+  var UI_SWITCH_MS = 2000;
+  function showFade(cb){
+    var fade = $('m3UIFade');
+    if(!fade){ cb(); return; }
+    fade.classList.add('m3-open');
+    setTimeout(function(){
+      cb();
+      setTimeout(function(){ fade.classList.remove('m3-open'); }, 280);
+    }, UI_SWITCH_MS);
+  }
+
+  function setUI(version){
+    var isM3 = (version === 'm3');
+    root.classList.toggle('m3-on', isM3);
+    document.body.classList.toggle('ui-m3', isM3);
+    // 老 UI 时隐藏 M3 的固定浮层，避免与新按钮重叠
+    var dock = $('m3SwitchDock'), vbar = root.querySelector('.m3-version-bar');
+    if(dock) dock.style.display = isM3 ? '' : 'none';
+    if(vbar) vbar.style.display = isM3 ? '' : 'none';
+
+    // 老 UI 隐藏/显示
+    var pageMain = document.getElementById('pageMain');
+    var pageWheel = document.getElementById('pageWheel');
+    var edgeBtns = document.querySelectorAll('.edge-btn');
+    if(isM3){
+      if(pageMain) pageMain.style.visibility = 'hidden';
+      if(pageWheel) pageWheel.style.visibility = 'hidden';
+    } else {
+      if(pageMain) pageMain.style.visibility = '';
+      if(pageWheel) pageWheel.style.visibility = '';
+    }
+    // 边缘按钮由 CSS 统一隐藏（改用胶囊）
+    for(var i = 0; i < edgeBtns.length; i++) edgeBtns[i].style.display = 'none';
+    try{ localStorage.setItem('uiVersion', version); }catch(e){}
+    // 切换 UI 后按新语境重算背景，彻底避免混用
+    var wantedBg = 'gradient';
+    try{ wantedBg = localStorage.getItem('bgWanted') || localStorage.getItem('bgMode') || 'gradient'; }catch(e){}
+    applyBgMode(wantedBg, true);
+    if(isM3 && typeof window.__m3Refresh === 'function') window.__m3Refresh();
+    if(!isM3 && typeof window.__pwRenderWheel === 'function'){ try{ window.__pwRenderWheel(); }catch(e){} }
+  }
+
+  /* ============ 高级设置同步 ============ */
+  function syncAdvanced(){
+    var s = state;
+    if(!s) return;
+    if($('m3ImportJson') && s.list) $('m3ImportJson').value = '';
+    if($('m3Multiplier')) $('m3Multiplier').value = s.multiplier;
+    if($('m3AnimSel')) $('m3AnimSel').value = s.animation || 'roulette';
+    if($('m3CooldownSec')) $('m3CooldownSec').value = s.cooldownSeconds || 10;
+  }
+
+  /* ============ 绑定 ============ */
+  function bind(){
+    // 数量步进器
+    bindCount();
+    // 名单新增
+    if($('m3AddConfirm')) $('m3AddConfirm').addEventListener('click', function(){
+      var nameEl = $('m3NewName'), wEl = $('m3NewWeight');
+      var nm = nameEl ? nameEl.value.trim() : '';
+      if(!nm){ alert('请输入姓名'); if(nameEl) nameEl.focus(); return; }
+      if(!state || !state.list) return;
+      if(state.list.hasOwnProperty(nm)){ alert('该姓名已存在'); return; }
+      var w = parseFloat(wEl ? wEl.value : 1);
+      if(isNaN(w) || w < 0) w = 1;
+      state.list[nm] = w;
+      saveState();
+      if(nameEl) nameEl.value = '';
+      if(wEl) wEl.value = '1';
+      renderM3List();
+      if(typeof renderList === 'function') renderList();
+    });
+    if($('m3NewName')) $('m3NewName').addEventListener('keydown', function(e){
+      if(e.key === 'Enter' && $('m3AddConfirm')) $('m3AddConfirm').click();
+    });
+    /* ----- 名单导入 / 导出 ----- */
+    function applyImportedList(obj){
+      if(!obj || typeof obj !== 'object' || Array.isArray(obj)){
+        alert('格式无效：应为 {"名字": 权重} 的对象');
+        return;
+      }
+      var clean = {}, cnt = 0;
+      Object.keys(obj).forEach(function(k){
+        var v = parseFloat(obj[k]);
+        if(!isNaN(v) && v >= 0){ clean[k] = v; cnt++; }
+      });
+      if(cnt === 0){ alert('没有可导入的有效条目'); return; }
+      state.list = clean;
+      state.history = [];
+      state.cooldowns = {};
+      saveState();
+      renderM3List();
+      renderM3History();
+      if(typeof renderList === 'function') renderList();
+      if(typeof renderHistory === 'function') renderHistory();
+      alert('已导入 ' + cnt + ' 个名字');
+    }
+    if($('m3ImportBtn')) $('m3ImportBtn').addEventListener('click', function(){
+      var ta = $('m3ImportJson');
+      var txt = ta ? ta.value.trim() : '';
+      if(!txt){ alert('请先粘贴 JSON'); return; }
+      try{ applyImportedList(JSON.parse(txt)); }
+      catch(e){ alert('JSON 解析失败：' + e.message); }
+    });
+    if($('m3ExportBtn')) $('m3ExportBtn').addEventListener('click', function(){
+      var ta = $('m3ImportJson');
+      if(ta && state && state.list) ta.value = JSON.stringify(state.list, null, 2);
+    });
+    if($('m3DownloadBtn')) $('m3DownloadBtn').addEventListener('click', function(){
+      if(!state || !state.list) return;
+      var blob = new Blob([JSON.stringify(state.list, null, 2)], { type:'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'namelist-' + Date.now() + '.json';
+      a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    });
+    if($('m3PickFileBtn')) $('m3PickFileBtn').addEventListener('click', function(){
+      if($('m3ImportFile')) $('m3ImportFile').click();
+    });
+    if($('m3ImportFile')) $('m3ImportFile').addEventListener('change', function(){
+      var f = this.files && this.files[0];
+      if(!f) return;
+      var rd = new FileReader();
+      rd.onload = function(){
+        try{ applyImportedList(JSON.parse(rd.result)); }
+        catch(e){ alert('文件解析失败：' + e.message); }
+      };
+      rd.readAsText(f);
+      this.value = '';
+    });
+
+    // 恢复默认名单
+    if($('m3ResetDefault')) $('m3ResetDefault').addEventListener('click', function(){
+      if(typeof resetDefault === 'function'){ resetDefault(); }
+      else if(typeof DEFAULT_LIST === 'object' && state){
+        if(!confirm('恢复默认名单？当前修改将丢失')) return;
+        state.list = Object.assign({}, DEFAULT_LIST);
+        state.history = [];
+        saveState();
+      }
+      renderM3List();
+      renderM3History();
+      if(typeof renderList === 'function') renderList();
+      if(typeof renderHistory === 'function') renderHistory();
+    });
+    // 主抽取
+    if($('m3DrawBtn')) $('m3DrawBtn').addEventListener('click', m3Draw);
+    // 搜索
+    if($('m3Search')) $('m3Search').addEventListener('input', renderM3List);
+    // 清空历史
+    if($('m3ClearHist')) $('m3ClearHist').addEventListener('click', function(){
+      if(state){
+        state.history = [];
+        if(typeof saveState === 'function') saveState();
+      }
+      renderM3History();
+    });
+    // 页面切换
+    if($('m3ToDraw')) $('m3ToDraw').addEventListener('click', function(){ switchPage('draw'); });
+    if($('m3ToWheel')) $('m3ToWheel').addEventListener('click', function(){ switchPage('wheel'); });
+    bindVerticalSwipe();
+
+    // UI 版本切换
+    if($('m3GoClassic')) $('m3GoClassic').addEventListener('click', function(){
+      showFade(function(){
+        setUI('classic');
+        // 老 UI 底部也放个切回 M3 的入口
+        ensureClassicSwitchBtn();
+      });
+    });
+    if($('m3GoModern')) $('m3GoModern').addEventListener('click', function(){
+      // 已是 M3
+    });
+
+    // 抽奖结果弹窗的关闭按钮：直接绑定，避免依赖扫描时机
+    if($('m3AnimCancel')) $('m3AnimCancel').addEventListener('click', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      closeScrim('m3AnimScrim');
+    });
+    // 抽人转盘弹窗的关闭按钮：直接绑定
+    var dwClose = document.querySelector('[data-m3-close="m3DrawWheelScrim"]');
+    if(dwClose) dwClose.addEventListener('click', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      closeScrim('m3DrawWheelScrim');
+      var db = $('m3DrawBtn'); if(db) db.disabled = false;
+    });
+
+    // 背景 / 高级设置弹窗
+    if($('m3BgBtn')) $('m3BgBtn').addEventListener('click', function(){ openScrim('m3BgScrim'); });
+    if($('m3AdvBtn')) $('m3AdvBtn').addEventListener('click', function(){
+      syncAdvanced(); openScrim('m3AdvScrim');
+    });
+
+    // 液态玻璃开关
+    if($('m3LgSwitch')) $('m3LgSwitch').addEventListener('click', function(){
+      var on = !this.classList.contains('m3-on');
+      applyLiquidGlass(on);
+    });
+
+    // 高级设置写入
+    if($('m3Multiplier')) $('m3Multiplier').addEventListener('change', function(){
+      var v = parseFloat(this.value);
+      if(isNaN(v) || v <= 0) v = 1;
+      if(state) state.multiplier = v;
+      if(typeof saveState === 'function') saveState();
+    });
+    if($('m3AnimSel')) $('m3AnimSel').addEventListener('change', function(){
+      if(state) state.animation = this.value;
+      if(typeof saveState === 'function') saveState();
+    });
+    if($('m3CooldownSec')) $('m3CooldownSec').addEventListener('change', function(){
+      var v = parseInt(this.value, 10);
+      if(isNaN(v) || v < 0) v = 0;
+      if(state) state.cooldownSeconds = v;
+      if(typeof saveState === 'function') saveState();
+    });
+
+    // 转盘
+    if($('m3SpinBtn')) $('m3SpinBtn').addEventListener('click', m3Spin);
+    if($('m3WheelReset')) $('m3WheelReset').addEventListener('click', function(){
+      if(!confirm('确定要重置奖池吗？')) return;
+      try{ localStorage.removeItem('pwPrizeData'); }catch(e){}
+      renderM3Pool();
+      renderM3WheelHistory();
+      drawWheel({});
+      if(typeof window.__pwRenderWheel === 'function'){ try{ window.__pwRenderWheel(); }catch(e){} }
+    });
+    if($('m3WheelExport')) $('m3WheelExport').addEventListener('click', function(){
+      var h = getWheelHistory();
+      if(h.length === 0){ alert('目前没有抽取记录'); return; }
+      var blob = new Blob([JSON.stringify(h, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'pw-history-' + Date.now() + '.json';
+      a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    });
+    if($('m3WheelImport')) $('m3WheelImport').addEventListener('click', function(){
+      if($('m3WheelFile')) $('m3WheelFile').click();
+    });
+    if($('m3WheelFile')) $('m3WheelFile').addEventListener('change', function(){
+      var f = this.files && this.files[0];
+      if(!f) return;
+      var rd = new FileReader();
+      rd.onload = function(){
+        try{
+          var data = JSON.parse(rd.result);
+          var ok = false;
+          if(data && typeof data === 'object' && !Array.isArray(data) && data.prizes){
+            saveWheelData(data.prizes, Array.isArray(data.history) ? data.history : []);
+            ok = true;
+          } else if(Array.isArray(data)){
+            if(data.length && data[0] && typeof data[0] === 'object' && data[0].name !== undefined){
+              var pool = {};
+              data.forEach(function(it){
+                if(it && it.name !== undefined){
+                  var w = parseFloat(it.weight !== undefined ? it.weight : (it.count !== undefined ? it.count : 1));
+                  if(!isNaN(w)) pool[String(it.name)] = w;
+                }
+              });
+              if(Object.keys(pool).length){ saveWheelData(pool, []); ok = true; }
+            } else { saveWheelData(getPrizes() || {}, data); ok = true; }
+          } else if(data && typeof data === 'object'){
+            var flat = {}, cnt = 0;
+            Object.keys(data).forEach(function(k){
+              var v = parseFloat(data[k]);
+              if(!isNaN(v) && v >= 0){ flat[k] = v; cnt++; }
+            });
+            if(cnt > 0){ saveWheelData(flat, []); ok = true; }
+          }
+          if(!ok){
+            alert('文件格式无效。支持：\n1) {"A":1,"B":2}\n2) {"prizes":{...},"history":[...]}\n3) [{"name":"A","weight":1}]');
+            return;
+          }
+          renderM3Pool(); renderM3WheelHistory();
+          if($('m3WheelResult')) $('m3WheelResult').textContent = '准备就绪';
+          requestAnimationFrame(function(){
+            requestAnimationFrame(function(){ drawWheel(getPrizes() || {}); });
+          });
+          if(typeof window.__pwRenderWheel === 'function'){ try{ window.__pwRenderWheel(); }catch(e){} }
+        }catch(e){ alert('文件解析失败：' + e.message); }
+      };
+      rd.readAsText(f);
+      this.value = '';
+    });
+    if($('m3WheelClearHist')) $('m3WheelClearHist').addEventListener('click', function(){
+      saveWheelData(getPrizes() || {}, []);
+      renderM3WheelHistory();
+    });
+
+    // 窗口尺寸变化重绘
+    var rt = null;
+    window.addEventListener('resize', function(){
+      clearTimeout(rt);
+      rt = setTimeout(function(){
+        if($('m3PageWheel').classList.contains('m3-active')){
+          drawWheel(getPrizes() || {});
+        }
+      }, 220);
+    });
+    // 容器尺寸变化时也重绘（首次进入转盘页时布局才确定）
+    if(window.ResizeObserver){
+      var holderEl = $('m3WheelHolder');
+      if(holderEl){
+        try{
+          new ResizeObserver(function(){
+            if($('m3PageWheel').classList.contains('m3-active')){
+              drawWheel(getPrizes() || {});
+            }
+          }).observe(holderEl);
+        }catch(e){}
+      }
+    }
+  }
+
+  /* ============ 老 UI 里加一个“切回 M3”的入口 ============ */
+  function showClassicSwitch(on){
+    var bar = document.getElementById('m3ClassicSwitch');
+    if(!bar) return;
+    bar.classList.toggle('m3-show', !!on);
+  }
+  function ensureClassicSwitchBtn(){
+    var exists = document.getElementById('m3ClassicSwitch');
+    if(!exists){
+      var bar = document.createElement('div');
+      bar.id = 'm3ClassicSwitch';
+      bar.innerHTML =
+        '<div class="m3-switch-glider"></div>' +
+        '<button class="m3-switch-btn m3-sel" data-ver="classic">经典界面</button>' +
+        '<button class="m3-switch-btn" data-ver="m3">现代样式</button>';
+      document.body.appendChild(bar);
+      bar.addEventListener('click', function(ev){
+        var btn = ev.target.closest('[data-ver]');
+        if(!btn) return;
+        var target = btn.getAttribute('data-ver');
+        if(target === 'm3'){
+          showFade(function(){ setUI('m3'); showClassicSwitch(false); });
+        }
+        // 已在经典界面时点「经典界面」：无操作
+      });
+    }
+    showClassicSwitch(true);
+  }
+
+  /* ============ 初始化 ============ */
+  function init(){
+    ensureBgLayers();
+    buildBgGrid();
+    bindScrims();
+    bind();
+
+    var savedBg = 'gradient';
+    try{ savedBg = localStorage.getItem('bgMode') || 'gradient'; }catch(e){}
+    applyBgMode(savedBg);
+    initLiquidGlass();
+
+    // 默认进入「经典界面」（按用户要求），用户切换后记住选择
+    var ver = 'classic';
+    try{ ver = localStorage.getItem('uiVersion') || 'classic'; }catch(e){}
+    setUI(ver);
+    if(ver !== 'm3') ensureClassicSwitchBtn();
+
+    // 等主脚本初始化完 state
+    var tries = 0;
+    var timer = setInterval(function(){
+      tries++;
+      if(state && state.list){
+        clearInterval(timer);
+        renderM3List();
+        renderM3History();
+        renderM3Pool();
+        renderM3WheelHistory();
+        syncAdvanced();
+        if(typeof window.__m3Refresh === 'function') window.__m3Refresh();
+        var pg = 'draw';
+        try{ pg = localStorage.getItem('m3Page') || 'draw'; }catch(e){}
+        if(pg === 'wheel') switchPage('wheel');
+      } else if(tries > 40){
+        clearInterval(timer);
+      }
+    }, 120);
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', function(){ setTimeout(init, 60); });
+  } else {
+    setTimeout(init, 60);
+  }
+
+  // 对外暴露
+  window.__m3SetUI = setUI;
+  window.__m3SwitchPage = switchPage;
+})();
+</script>
+
 </body>
 </html>
