@@ -3366,6 +3366,19 @@ window.__pwRenderWheel = function(){ renderWheel(); };
   </div>
 </div>
 
+<!-- 抽人抽取结果弹窗（不自动关闭，需手动关闭） -->
+<div class="m3-scrim" id="m3DrawResultScrim">
+  <div class="m3-dialog">
+    <div class="m3-dialog-head">
+      <h3>抽取结果</h3>
+      <button class="m3-iconbtn" id="m3DrawResultClose" data-m3-close="m3DrawResultScrim" aria-label="关闭">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="m3-dialog-body" id="m3DrawResultBody"></div>
+  </div>
+</div>
+
 <!-- 抽取动画弹窗 -->
 <div class="m3-scrim" id="m3AnimScrim">
   <div class="m3-dialog">
@@ -3648,7 +3661,7 @@ window.__pwRenderWheel = function(){ renderWheel(); };
         btn.addEventListener('click', function(){ closeScrim(btn.getAttribute('data-m3-close')); });
       })(closers[i]);
     }
-    ['m3BgScrim','m3AdvScrim','m3AnimScrim','m3DrawWheelScrim'].forEach(function(id){
+    ['m3BgScrim','m3AdvScrim','m3AnimScrim','m3DrawWheelScrim','m3DrawResultScrim'].forEach(function(id){
       var s = $(id);
       if(!s) return;
       s.addEventListener('click', function(ev){
@@ -3661,7 +3674,7 @@ window.__pwRenderWheel = function(){ renderWheel(); };
     });
     document.addEventListener('keydown', function(ev){
       if(ev.key === 'Escape'){
-        ['m3BgScrim','m3AdvScrim','m3AnimScrim','m3DrawWheelScrim'].forEach(function(id){ closeScrim(id); });
+        ['m3BgScrim','m3AdvScrim','m3AnimScrim','m3DrawWheelScrim','m3DrawResultScrim'].forEach(function(id){ closeScrim(id); });
         var db = $('m3DrawBtn'); if(db) db.disabled = false;
       }
     });
@@ -3848,13 +3861,67 @@ window.__pwRenderWheel = function(){ renderWheel(); };
             }
             showM3Result(results);
             setTimeout(function(){
+              // 关闭转盘弹窗后，弹出独立的结果弹窗（不自动关闭）
               closeScrim('m3DrawWheelScrim');
+              showM3DrawResult(results);
             }, 1400);
           }
         }
         requestAnimationFrame(frame);
       });
     });
+  }
+
+  /* 独立的抽取结果弹窗（不自动关闭，由用户手动关闭） */
+  function showM3DrawResult(results){
+    var body = $('m3DrawResultBody');
+    if(!body) return;
+    var arr = Array.isArray(results) ? results.filter(Boolean) : (results ? [results] : []);
+    var names = arr.map(function(r){
+      if(r && typeof r === 'object') return r.name || r.n || String(r);
+      return String(r);
+    });
+    body.innerHTML = '';
+    if(names.length === 0){
+      var empty = document.createElement('div');
+      empty.style.cssText = 'text-align:center; font-size:15px; padding:10px 0;';
+      empty.textContent = '本次没有可显示的抽取结果';
+      body.appendChild(empty);
+      openScrim('m3DrawResultScrim');
+      return;
+    }
+    if(names.length === 1){
+      var big = document.createElement('div');
+      big.style.cssText = 'text-align:center; font-size:34px; font-weight:600; line-height:1.2; word-break:break-all; padding:6px 0 2px;';
+      big.textContent = names[0];
+      body.appendChild(big);
+      var sub = document.createElement('div');
+      sub.style.cssText = 'text-align:center; font-size:13px; opacity:.68;';
+      sub.textContent = '抽中结果';
+      body.appendChild(sub);
+    } else {
+      var meta = document.createElement('div');
+      meta.style.cssText = 'text-align:center; font-size:13px; opacity:.68;';
+      meta.textContent = '共 ' + names.length + ' 人';
+      body.appendChild(meta);
+      var list = document.createElement('div');
+      list.style.cssText = 'display:flex; flex-direction:column; gap:8px; margin-top:2px;';
+      names.forEach(function(n, i){
+        var row = document.createElement('div');
+        row.style.cssText = 'display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:16px; background:rgba(120,132,148,.12); border:1px solid rgba(120,132,148,.22);';
+        var idx = document.createElement('span');
+        idx.style.cssText = 'flex:0 0 auto; min-width:22px; height:22px; padding:0 6px; border-radius:999px; display:grid; place-items:center; font-size:12px; font-weight:600; background:rgba(120,132,148,.24);';
+        idx.textContent = String(i + 1);
+        var nm = document.createElement('span');
+        nm.style.cssText = 'font-size:16px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
+        nm.textContent = n;
+        row.appendChild(idx);
+        row.appendChild(nm);
+        list.appendChild(row);
+      });
+      body.appendChild(list);
+    }
+    openScrim('m3DrawResultScrim');
   }
 
   function showM3Result(results){
@@ -4497,6 +4564,13 @@ window.__pwRenderWheel = function(){ renderWheel(); };
       e.stopPropagation();
       closeScrim('m3DrawWheelScrim');
       var db = $('m3DrawBtn'); if(db) db.disabled = false;
+    });
+    // 抽取结果弹窗的关闭按钮：直接绑定（弹窗不会自动关闭，只能手动关）
+    var drClose = $('m3DrawResultClose');
+    if(drClose) drClose.addEventListener('click', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      closeScrim('m3DrawResultScrim');
     });
 
     // 背景 / 高级设置弹窗
